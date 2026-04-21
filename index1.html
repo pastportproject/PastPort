@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 World Explorer - Discover 20 Countries</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&family=Fredoka+One&family=Dancing+Script:wght@700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #1a1a2e;
+  --secondary: #16213e;
+  --accent: #e94560;
+  --gold: #f5c518;
+  --teal: #0f3460;
+  --green: #2ecc71;
+  --light: #eee;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--primary);
+  color: white;
+  overflow-x: hidden;
+}
+
+/* LOADING SCREEN */
+#loadingScreen {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #0c0c1d, #1a1a3e, #0c0c1d);
+  z-index: 10000; display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  transition: opacity 1s, visibility 1s;
+}
+#loadingScreen.hide { opacity: 0; visibility: hidden; }
+.loading-globe {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: linear-gradient(135deg, #2ecc71, #3498db, #2ecc71);
+  animation: spinGlobe 2s linear infinite;
+  box-shadow: 0 0 60px rgba(46,204,113,0.5);
+  margin-bottom: 30px;
+}
+@keyframes spinGlobe {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+.loading-text { font-family: 'Fredoka One'; font-size: 2em; color: var(--gold); }
+.loading-sub { color: #aaa; margin-top: 10px; font-size: 0.9em; }
+.loading-bar { width: 300px; height: 6px; background: #333; border-radius: 3px; margin-top: 20px; overflow: hidden; }
+.loading-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); width: 0%; border-radius: 3px; transition: width 0.3s; }
+
+/* WELCOME SCREEN */
+#welcomeScreen {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #0c0c1d 100%);
+  z-index: 9000; display: none; flex-direction: column;
+  justify-content: center; align-items: center;
+}
+#welcomeScreen.active { display: flex; }
+.welcome-title {
+  font-family: 'Fredoka One'; font-size: 3.5em;
+  background: linear-gradient(135deg, var(--gold), var(--accent), #3498db);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-align: center; animation: welcomePulse 2s ease-in-out infinite;
+}
+@keyframes welcomePulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.welcome-subtitle {
+  font-family: 'Dancing Script'; font-size: 1.8em; color: #ccc;
+  margin: 10px 0 30px; text-align: center;
+}
+.welcome-features {
+  display: flex; gap: 20px; margin: 20px 0 40px; flex-wrap: wrap; justify-content: center;
+}
+.welcome-feature {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  padding: 15px 25px; border-radius: 15px; text-align: center; width: 150px;
+  transition: 0.3s;
+}
+.welcome-feature:hover { transform: translateY(-5px); border-color: var(--gold); }
+.welcome-feature .icon { font-size: 2em; margin-bottom: 8px; }
+.welcome-feature .label { font-size: 0.85em; color: #aaa; }
+.name-input-container { text-align: center; }
+.name-input-container label { font-size: 1.2em; color: var(--gold); display: block; margin-bottom: 15px; }
+#playerName {
+  padding: 15px 30px; font-size: 1.2em; border: 2px solid var(--gold);
+  border-radius: 50px; background: rgba(255,255,255,0.05); color: white;
+  text-align: center; outline: none; width: 350px; max-width: 90vw;
+  font-family: 'Poppins'; transition: 0.3s;
+}
+#playerName:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(233,69,96,0.3); }
+#startBtn {
+  margin-top: 25px; padding: 18px 60px; font-size: 1.3em;
+  background: linear-gradient(135deg, var(--accent), #c0392b);
+  border: none; border-radius: 50px; color: white; cursor: pointer;
+  font-family: 'Fredoka One'; letter-spacing: 2px;
+  transition: 0.3s; box-shadow: 0 5px 25px rgba(233,69,96,0.4);
+}
+#startBtn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 35px rgba(233,69,96,0.6); }
+.studio-badge {
+  position: absolute; bottom: 20px; text-align: center; color: #555; font-size: 0.85em;
+}
+.studio-badge span { color: var(--gold); font-family: 'Fredoka One'; }
+
+/* MAIN APP */
+#mainApp { display: none; }
+#mainApp.active { display: block; }
+
+/* NAVBAR */
+.navbar {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 5000;
+  background: rgba(10,10,30,0.95); backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 30px; display: flex; justify-content: space-between; align-items: center;
+}
+.nav-logo { font-family: 'Fredoka One'; font-size: 1.5em; color: var(--gold); cursor: pointer; }
+.nav-links { display: flex; gap: 5px; }
+.nav-links button {
+  padding: 8px 20px; border: 1px solid rgba(255,255,255,0.1);
+  background: transparent; color: #ccc; border-radius: 25px;
+  cursor: pointer; font-family: 'Poppins'; font-size: 0.85em; transition: 0.3s;
+}
+.nav-links button:hover, .nav-links button.active {
+  background: var(--accent); color: white; border-color: var(--accent);
+}
+.nav-user { display: flex; align-items: center; gap: 10px; }
+.nav-user .pastport-count {
+  background: var(--gold); color: #000; padding: 4px 12px;
+  border-radius: 20px; font-weight: 700; font-size: 0.85em;
+}
+.nav-user .user-name { color: var(--gold); font-weight: 600; }
+
+/* SECTIONS */
+.section { display: none; padding: 80px 20px 40px; min-height: 100vh; }
+.section.active { display: block; }
+
+/* GLOBE SECTION */
+#globeSection { text-align: center; }
+.globe-title {
+  font-family: 'Fredoka One'; font-size: 2.5em; margin: 20px 0;
+  background: linear-gradient(135deg, var(--gold), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.globe-subtitle { color: #888; margin-bottom: 30px; font-size: 1.1em; }
+.globe-container {
+  width: 100%; max-width: 800px; margin: 0 auto; position: relative;
+  background: radial-gradient(circle, rgba(15,52,96,0.3), transparent);
+  border-radius: 20px; padding: 20px;
+}
+.world-map {
+  width: 100%; position: relative;
+}
+.world-map img {
+  width: 100%; filter: brightness(0.8) saturate(1.2);
+  border-radius: 15px;
+}
+.country-pins {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+}
+.pin {
+  position: absolute; width: 30px; height: 30px; cursor: pointer;
+  transform: translate(-50%, -50%); z-index: 10; transition: 0.3s;
+}
+.pin::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 16px; height: 16px; background: var(--accent);
+  border-radius: 50%; border: 2px solid white;
+  box-shadow: 0 0 10px rgba(233,69,96,0.6);
+  animation: pinPulse 2s ease-in-out infinite;
+}
+.pin::after {
+  content: attr(data-name); position: absolute; bottom: 100%; left: 50%;
+  transform: translateX(-50%); background: rgba(0,0,0,0.9);
+  padding: 4px 10px; border-radius: 8px; font-size: 0.7em;
+  white-space: nowrap; opacity: 0; transition: 0.3s; pointer-events: none;
+  border: 1px solid var(--gold);
+}
+.pin:hover::after { opacity: 1; bottom: 120%; }
+.pin:hover { transform: translate(-50%, -50%) scale(1.5); }
+.pin.visited::before { background: var(--green); box-shadow: 0 0 10px rgba(46,204,113,0.6); }
+@keyframes pinPulse {
+  0%,100% { box-shadow: 0 0 10px rgba(233,69,96,0.6); }
+  50% { box-shadow: 0 0 25px rgba(233,69,96,0.9); }
+}
+
+/* COUNTRY LIST (alternative) */
+.country-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px; max-width: 1200px; margin: 30px auto; padding: 0 20px;
+}
+.country-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 15px;
+  padding: 20px; text-align: center; cursor: pointer; transition: 0.3s;
+  position: relative; overflow: hidden;
+}
+.country-card:hover {
+  transform: translateY(-5px); border-color: var(--gold);
+  box-shadow: 0 10px 30px rgba(245,197,24,0.2);
+}
+.country-card .flag { font-size: 3em; margin-bottom: 10px; }
+.country-card .name { font-weight: 600; font-size: 1em; }
+.country-card .visited-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--green); width: 20px; height: 20px;
+  border-radius: 50%; display: none; align-items: center; justify-content: center;
+  font-size: 0.7em;
+}
+.country-card.visited .visited-badge { display: flex; }
+
+/* COUNTRY DETAIL MODAL */
+#countryModal {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8); z-index: 8000; display: none;
+  justify-content: center; align-items: flex-start;
+  overflow-y: auto; padding: 20px;
+  backdrop-filter: blur(10px);
+}
+#countryModal.active { display: flex; }
+.modal-content {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-radius: 25px; max-width: 900px; width: 100%;
+  margin: 60px auto; padding: 0; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+  animation: modalSlideIn 0.5s ease;
+  position: relative;
+}
+@keyframes modalSlideIn {
+  from { transform: translateY(50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-header {
+  background: linear-gradient(135deg, var(--accent), var(--teal));
+  padding: 40px; text-align: center; position: relative;
+}
+.modal-header .flag-large { font-size: 5em; }
+.modal-header h2 { font-family: 'Fredoka One'; font-size: 2.5em; margin-top: 10px; }
+.modal-header .capital { color: rgba(255,255,255,0.8); font-size: 1.1em; }
+.modal-close {
+  position: absolute; top: 15px; right: 20px; font-size: 2em;
+  cursor: pointer; background: none; border: none; color: white;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: 0.3s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.2); }
+.modal-tabs {
+  display: flex; overflow-x: auto; background: rgba(0,0,0,0.3);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.modal-tab {
+  padding: 15px 25px; cursor: pointer; border: none;
+  background: transparent; color: #888; font-family: 'Poppins';
+  font-size: 0.9em; white-space: nowrap; transition: 0.3s;
+  border-bottom: 3px solid transparent;
+}
+.modal-tab:hover { color: white; }
+.modal-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.modal-body { padding: 30px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.info-card {
+  background: rgba(255,255,255,0.05); border-radius: 15px;
+  padding: 25px; margin-bottom: 20px;
+  border-left: 4px solid var(--gold);
+}
+.info-card h3 { color: var(--gold); margin-bottom: 10px; font-size: 1.2em; }
+.info-card p { color: #ccc; line-height: 1.8; }
+.info-card ul { list-style: none; padding: 0; }
+.info-card ul li { padding: 8px 0; color: #ccc; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.info-card ul li::before { content: '✦ '; color: var(--gold); }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.info-stat {
+  background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;
+}
+.info-stat .val { font-size: 1.5em; font-weight: 700; color: var(--gold); }
+.info-stat .lbl { font-size: 0.8em; color: #888; margin-top: 5px; }
+
+/* QUIZ SECTION */
+#quizSection .quiz-container {
+  max-width: 800px; margin: 0 auto;
+}
+.quiz-header {
+  text-align: center; margin-bottom: 30px;
+}
+.quiz-header h2 {
+  font-family: 'Fredoka One'; font-size: 2.2em;
+  background: linear-gradient(135deg, var(--gold), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.difficulty-selector {
+  display: flex; justify-content: center; gap: 15px; margin: 25px 0;
+}
+.diff-btn {
+  padding: 12px 35px; border: 2px solid rgba(255,255,255,0.2);
+  background: transparent; color: #ccc; border-radius: 30px;
+  cursor: pointer; font-family: 'Poppins'; font-weight: 600; transition: 0.3s;
+}
+.diff-btn:hover { border-color: var(--gold); color: var(--gold); }
+.diff-btn.easy { border-color: #2ecc71; color: #2ecc71; }
+.diff-btn.medium { border-color: #f39c12; color: #f39c12; }
+.diff-btn.hard { border-color: #e74c3c; color: #e74c3c; }
+.diff-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+.quiz-progress {
+  background: rgba(255,255,255,0.1); border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden;
+}
+.quiz-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--green), var(--gold));
+  border-radius: 10px; transition: width 0.5s;
+}
+.quiz-question-card {
+  background: rgba(255,255,255,0.05); border-radius: 20px;
+  padding: 40px; text-align: center; border: 1px solid rgba(255,255,255,0.1);
+}
+.quiz-q-number { color: var(--gold); font-size: 0.9em; margin-bottom: 10px; }
+.quiz-question { font-size: 1.3em; font-weight: 600; margin-bottom: 30px; line-height: 1.6; }
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quiz-option {
+  padding: 16px 20px; border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.03); border-radius: 15px;
+  cursor: pointer; transition: 0.3s; font-size: 1em; text-align: left;
+  color: #ddd; font-family: 'Poppins';
+}
+.quiz-option:hover { border-color: var(--gold); transform: translateY(-2px); }
+.quiz-option.correct { border-color: var(--green); background: rgba(46,204,113,0.2); color: white; }
+.quiz-option.wrong { border-color: #e74c3c; background: rgba(231,76,60,0.2); color: white; }
+.quiz-result {
+  text-align: center; padding: 40px; display: none;
+}
+.quiz-result h2 { font-family: 'Fredoka One'; font-size: 2em; margin-bottom: 15px; }
+.quiz-score { font-size: 4em; font-weight: 900; color: var(--gold); }
+.quiz-message { font-size: 1.2em; color: #ccc; margin: 15px 0; }
+
+/* PASTPORT STAMP ANIMATION */
+.pastport-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9); z-index: 9500; display: none;
+  justify-content: center; align-items: center;
+  backdrop-filter: blur(10px);
+}
+.pastport-overlay.active { display: flex; }
+.pastport-book {
+  width: 400px; max-width: 90vw; background: linear-gradient(135deg, #1a3a5c, #0d2137);
+  border-radius: 15px; padding: 40px; text-align: center;
+  border: 3px solid var(--gold); position: relative;
+  animation: pastportOpen 0.8s ease;
+}
+@keyframes pastportOpen {
+  from { transform: scale(0.5) rotateY(90deg); opacity: 0; }
+  to { transform: scale(1) rotateY(0deg); opacity: 1; }
+}
+.pastport-book h2 {
+  font-family: 'Fredoka One'; color: var(--gold); font-size: 1.8em; margin-bottom: 20px;
+}
+.stamp-area {
+  width: 200px; height: 200px; margin: 20px auto;
+  border: 3px dashed rgba(255,255,255,0.3); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.stamp {
+  width: 180px; height: 180px; border: 4px solid var(--accent);
+  border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transform: rotate(-15deg) scale(0);
+  animation: stampDown 0.5s 0.5s ease forwards;
+  background: rgba(233,69,96,0.1);
+}
+@keyframes stampDown {
+  0% { transform: rotate(-15deg) scale(3); opacity: 0; }
+  50% { transform: rotate(-15deg) scale(0.9); }
+  70% { transform: rotate(-15deg) scale(1.1); }
+  100% { transform: rotate(-15deg) scale(1); opacity: 1; }
+}
+.stamp .stamp-flag { font-size: 2.5em; }
+.stamp .stamp-name { font-family: 'Fredoka One'; color: var(--accent); font-size: 0.9em; margin-top: 5px; }
+.stamp .stamp-date { font-size: 0.7em; color: #888; }
+.stamp .stamp-approved { font-family: 'Fredoka One'; color: var(--green); font-size: 1em; margin-top: 5px; }
+.pastport-close {
+  margin-top: 25px; padding: 12px 40px; border: 2px solid var(--gold);
+  background: transparent; color: var(--gold); border-radius: 30px;
+  cursor: pointer; font-family: 'Poppins'; font-weight: 600; transition: 0.3s;
+}
+.pastport-close:hover { background: var(--gold); color: #000; }
+
+/* GAMES SECTION */
+#gamesSection .games-container { max-width: 1000px; margin: 0 auto; }
+.games-header {
+  text-align: center; margin-bottom: 30px;
+}
+.games-header h2 {
+  font-family: 'Fredoka One'; font-size: 2.2em;
+  background: linear-gradient(135deg, var(--gold), #e74c3c);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.game-type-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px; margin-top: 30px;
+}
+.game-type-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+  padding: 30px; text-align: center; cursor: pointer; transition: 0.3s;
+}
+.game-type-card:hover {
+  transform: translateY(-5px); border-color: var(--gold);
+  box-shadow: 0 10px 30px rgba(245,197,24,0.2);
+}
+.game-type-card .game-icon { font-size: 3em; margin-bottom: 15px; }
+.game-type-card h3 { font-size: 1.2em; color: var(--gold); margin-bottom: 8px; }
+.game-type-card p { color: #888; font-size: 0.9em; }
+
+/* GAME AREA */
+.game-area {
+  display: none; max-width: 800px; margin: 0 auto;
+}
+.game-area.active { display: block; }
+.game-back-btn {
+  padding: 10px 25px; border: 1px solid rgba(255,255,255,0.2);
+  background: transparent; color: #ccc; border-radius: 20px;
+  cursor: pointer; font-family: 'Poppins'; margin-bottom: 20px; transition: 0.3s;
+}
+.game-back-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* MATCHING GAME */
+.matching-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+}
+.match-card {
+  aspect-ratio: 1; background: linear-gradient(135deg, var(--teal), var(--secondary));
+  border-radius: 15px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 2.5em; border: 2px solid rgba(255,255,255,0.1);
+  transition: 0.3s; user-select: none;
+}
+.match-card.flipped {
+  background: linear-gradient(135deg, rgba(245,197,24,0.2), rgba(233,69,96,0.2));
+  border-color: var(--gold);
+}
+.match-card.matched {
+  background: rgba(46,204,113,0.2); border-color: var(--green);
+  animation: matchPop 0.3s;
+}
+@keyframes matchPop {
+  50% { transform: scale(1.1); }
+}
+.match-card .card-front { display: none; }
+.match-card .card-back { color: var(--gold); font-size: 0.8em; }
+.match-card.flipped .card-front { display: block; }
+.match-card.flipped .card-back { display: none; }
+.match-card.matched .card-front { display: block; }
+.match-card.matched .card-back { display: none; }
+
+/* TRUE FALSE GAME */
+.tf-question-card {
+  background: rgba(255,255,255,0.05); border-radius: 20px;
+  padding: 40px; text-align: center; margin-bottom: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.tf-question { font-size: 1.3em; margin-bottom: 30px; line-height: 1.6; }
+.tf-buttons { display: flex; justify-content: center; gap: 20px; }
+.tf-btn {
+  padding: 15px 50px; border: 2px solid rgba(255,255,255,0.2);
+  background: transparent; border-radius: 15px; cursor: pointer;
+  font-size: 1.1em; font-family: 'Poppins'; font-weight: 600; transition: 0.3s;
+}
+.tf-btn.true-btn { color: var(--green); border-color: var(--green); }
+.tf-btn.true-btn:hover { background: rgba(46,204,113,0.2); }
+.tf-btn.false-btn { color: #e74c3c; border-color: #e74c3c; }
+.tf-btn.false-btn:hover { background: rgba(231,76,60,0.2); }
+.tf-feedback {
+  padding: 15px; border-radius: 10px; text-align: center;
+  margin-top: 15px; font-weight: 600; display: none;
+}
+.tf-feedback.correct-fb { background: rgba(46,204,113,0.2); color: var(--green); display: block; }
+.tf-feedback.wrong-fb { background: rgba(231,76,60,0.2); color: #e74c3c; display: block; }
+
+/* FILL IN BLANK */
+.fib-card {
+  background: rgba(255,255,255,0.05); border-radius: 20px; padding: 35px;
+  border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;
+}
+.fib-sentence { font-size: 1.2em; line-height: 2; margin-bottom: 20px; }
+.fib-blank {
+  border-bottom: 3px solid var(--gold); padding: 2px 10px;
+  min-width: 120px; display: inline-block; text-align: center;
+  color: var(--gold); font-weight: 600;
+}
+.fib-options { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.fib-opt {
+  padding: 10px 25px; border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.03); border-radius: 25px;
+  cursor: pointer; color: #ddd; font-family: 'Poppins'; transition: 0.3s;
+}
+.fib-opt:hover { border-color: var(--gold); }
+.fib-opt.selected { background: var(--gold); color: #000; border-color: var(--gold); }
+.fib-opt.correct-opt { background: var(--green); color: white; border-color: var(--green); }
+.fib-opt.wrong-opt { background: #e74c3c; color: white; border-color: #e74c3c; }
+
+/* PASTPORT COLLECTION */
+#pastportSection .pastport-container { max-width: 800px; margin: 0 auto; }
+.pastport-header { text-align: center; margin-bottom: 30px; }
+.pastport-header h2 {
+  font-family: 'Fredoka One'; font-size: 2.2em;
+  background: linear-gradient(135deg, var(--gold), var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.pastport-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 15px;
+}
+.pastport-stamp-item {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 15px; padding: 20px; text-align: center;
+  opacity: 0.3; transition: 0.3s;
+}
+.pastport-stamp-item.collected {
+  opacity: 1; border-color: var(--green);
+  background: rgba(46,204,113,0.1);
+}
+.pastport-stamp-item .ps-flag { font-size: 2em; }
+.pastport-stamp-item .ps-name { font-size: 0.75em; margin-top: 5px; color: #aaa; }
+
+/* GAME SCORE DISPLAY */
+.game-score-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.05); padding: 15px 25px;
+  border-radius: 15px; margin-bottom: 20px;
+}
+.game-score-bar .score-label { color: #888; }
+.game-score-bar .score-val { font-size: 1.5em; font-weight: 700; color: var(--gold); }
+
+/* CONFETTI */
+.confetti-container {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9999;
+}
+.confetti-piece {
+  position: absolute; width: 10px; height: 10px;
+  top: -20px; animation: confettiFall 3s linear forwards;
+}
+@keyframes confettiFall {
+  to { top: 110vh; transform: rotateZ(720deg); opacity: 0; }
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .welcome-title { font-size: 2em; }
+  .welcome-subtitle { font-size: 1.2em; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .matching-grid { grid-template-columns: repeat(3, 1fr); }
+  .info-grid { grid-template-columns: 1fr; }
+  .nav-links button { padding: 6px 12px; font-size: 0.75em; }
+  .modal-header h2 { font-size: 1.8em; }
+  .globe-title { font-size: 1.8em; }
+}
+@media (max-width: 480px) {
+  .matching-grid { grid-template-columns: repeat(3, 1fr); }
+  .nav-links { gap: 3px; }
+  .modal-tabs { flex-wrap: nowrap; }
+  .modal-tab { padding: 10px 15px; font-size: 0.8em; }
+}
+
+/* PARTICLES BG */
+.particles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: -1; overflow: hidden;
+}
+.particle {
+  position: absolute; background: rgba(245,197,24,0.1);
+  border-radius: 50%; animation: floatParticle linear infinite;
+}
+@keyframes floatParticle {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--primary); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+}
+
+/* Fun facts ticker */
+.ticker {
+  background: rgba(255,255,255,0.03); padding: 12px;
+  border-radius: 10px; overflow: hidden; margin: 20px 0;
+}
+.ticker-text {
+  display: inline-block; white-space: nowrap;
+  animation: ticker 30s linear infinite; color: var(--gold); font-size: 0.9em;
+}
+@keyframes ticker {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div id="loadingScreen">
+  <div class="loading-globe"></div>
+  <div class="loading-text">🌍 World Explorer</div>
+  <div class="loading-sub">Loading amazing countries...</div>
+  <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+</div>
+
+<div id="welcomeScreen">
+  <div class="welcome-title">🌍 Welcome to World Explorer</div>
+  <div class="welcome-subtitle">Your PastPort to discovering the world!</div>
+  <div class="welcome-features">
+    <div class="welcome-feature"><div class="icon">🗺️</div><div class="label">20 Countries</div></div>
+    <div class="welcome-feature"><div class="icon">🍜</div><div class="label">Food Culture</div></div>
+    <div class="welcome-feature"><div class="icon">🏛️</div><div class="label">History</div></div>
+    <div class="welcome-feature"><div class="icon">🎮</div><div class="label">Fun Games</div></div>
+    <div class="welcome-feature"><div class="icon">📝</div><div class="label">Quizzes</div></div>
+    <div class="welcome-feature"><div class="icon">🛂</div><div class="label">PastPort</div></div>
+  </div>
+  <div class="name-input-container">
+    <label>✈️ Enter your explorer name to begin</label>
+    <input type="text" id="playerName" placeholder="Your name, traveler..." maxlength="20">
+    <br>
+    <button id="startBtn" onclick="startExploring()">🚀 START EXPLORING</button>
+  </div>
+  <div class="studio-badge">
+    Crafted with ❤️ by <span>WorldExplorer Studio™</span> — © 2024
+  </div>
+</div>
+
+<div id="mainApp">
+  <nav class="navbar">
+    <div class="nav-logo" onclick="showSection('globe')">🌍 WorldExplorer</div>
+    <div class="nav-links">
+      <button class="active" onclick="showSection('globe')" id="navGlobe">🗺️ Explore</button>
+      <button onclick="showSection('quiz')" id="navQuiz">📝 Quiz</button>
+      <button onclick="showSection('games')" id="navGames">🎮 Games</button>
+      <button onclick="showSection('pastport')" id="navPastPort">🛂 PastPort</button>
+    </div>
+    <div class="nav-user">
+      <span class="pastport-count" id="stampCount">0/20</span>
+      <span class="user-name" id="navUserName">Explorer</span>
+    </div>
+  </nav>
+
+  <div class="section active" id="globeSection">
+    <div class="globe-title">🌍 Interactive World Map</div>
+    <div class="globe-subtitle">Click on a country pin or card below to discover its wonders!</div>
+    
+    <div class="ticker">
+      <div class="ticker-text">
+        🌟 Did you know? Japan has over 6,800 islands! | 🇫🇷 The Eiffel Tower grows 6 inches in summer! | 🇧🇷 Brazil produces 1/3 of the world's coffee! | 🇪🇬 The Great Pyramid was the tallest structure for 3,800 years! | 🇮🇳 India has 22 official languages! | 🌮 Mexico introduced chocolate to the world! | 🇦🇺 Australia is wider than the moon! 🌟
+      </div>
+    </div>
+
+    <div class="globe-container">
+      <div class="world-map">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/A_large_blank_world_map_with_oceans_marked_in_blue.PNG/1280px-A_large_blank_world_map_with_oceans_marked_in_blue.PNG" alt="World Map" id="worldMapImg" crossorigin="anonymous">
+        <div class="country-pins" id="countryPins"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin: 25px 0 10px; color: #888;">
+      <span style="display:inline-block; width:12px; height:12px; background:var(--accent); border-radius:50; margin-right:5px; border-radius:50%;"></span> Not visited
+      <span style="display:inline-block; width:12px; height:12px; background:var(--green); border-radius:50%; margin: 0 5px 0 20px;"></span> Visited
+    </div>
+
+    <div class="country-grid" id="countryGrid"></div>
+  </div>
+
+  <div class="section" id="quizSection">
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <h2>📝 Country Knowledge Quiz</h2>
+        <p style="color:#888; margin-top:10px;">Test what you've learned about the world!</p>
+      </div>
+      <div class="difficulty-selector" id="difficultySelector">
+        <button class="diff-btn easy" onclick="startQuiz('easy')">🟢 Easy</button>
+        <button class="diff-btn medium" onclick="startQuiz('medium')">🟡 Medium</button>
+        <button class="diff-btn hard" onclick="startQuiz('hard')">🔴 Hard</button>
+      </div>
+      <div id="quizArea"></div>
+    </div>
+  </div>
+
+  <div class="section" id="gamesSection">
+    <div class="games-container">
+      <div class="games-header">
+        <h2>🎮 Fun Learning Games</h2>
+        <p style="color:#888; margin-top:10px;">Play and learn about countries around the world!</p>
+      </div>
+      <div class="game-type-grid" id="gameTypeGrid">
+        <div class="game-type-card" onclick="startGame('matching')">
+          <div class="game-icon">🃏</div>
+          <h3>Flag Matching</h3>
+          <p>Match country flags with their names!</p>
+        </div>
+        <div class="game-type-card" onclick="startGame('truefalse')">
+          <div class="game-icon">✅❌</div>
+          <h3>True or False</h3>
+          <p>Are these facts true or false?</p>
+        </div>
+        <div class="game-type-card" onclick="startGame('fillblank')">
+          <div class="game-icon">✏️</div>
+          <h3>Fill in the Blank</h3>
+          <p>Complete the sentences about countries!</p>
+        </div>
+        <div class="game-type-card" onclick="startGame('flagquiz')">
+          <div class="game-icon">🏁</div>
+          <h3>Flag Quiz</h3>
+          <p>Guess the country from its flag!</p>
+        </div>
+        <div class="game-type-card" onclick="startGame('capitalquiz')">
+          <div class="game-icon">🏙️</div>
+          <h3>Capital Cities</h3>
+          <p>Match capitals to their countries!</p>
+        </div>
+        <div class="game-type-card" onclick="startGame('foodmatch')">
+          <div class="game-icon">🍽️</div>
+          <h3>Food Match</h3>
+          <p>Match famous dishes to countries!</p>
+        </div>
+      </div>
+      <div class="game-area" id="gameArea"></div>
+    </div>
+  </div>
+
+  <div class="section" id="pastportSection">
+    <div class="pastport-container">
+      <div class="pastport-header">
+        <h2>🛂 My PastPort Collection</h2>
+        <p style="color:#888; margin-top:10px;" id="pastportSubtext">Complete quizzes to collect stamps!</p>
+      </div>
+      <div class="pastport-grid" id="pastportGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="countryModal">
+  <div class="modal-content">
+    <div class="modal-header" id="modalHeader">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="flag-large" id="modalFlag"></div>
+      <h2 id="modalTitle"></h2>
+      <div class="capital" id="modalCapital"></div>
+    </div>
+    <div class="modal-tabs" id="modalTabs">
+      <button class="modal-tab active" onclick="showTab('overview')">📋 Overview</button>
+      <button class="modal-tab" onclick="showTab('traditions')">🎭 Traditions</button>
+      <button class="modal-tab" onclick="showTab('food')">🍽️ Food</button>
+      <button class="modal-tab" onclick="showTab('places')">🏛️ Places</button>
+      <button class="modal-tab" onclick="showTab('etiquette')">🤝 Etiquette</button>
+      <button class="modal-tab" onclick="showTab('daily')">🏠 Daily Life</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="pastport-overlay" id="pastportOverlay">
+  <div class="pastport-book">
+    <h2>🛂 PASTPORT STAMP</h2>
+    <div class="stamp-area">
+      <div class="stamp" id="pastportStamp">
+        <div class="stamp-flag" id="stampFlag"></div>
+        <div class="stamp-name" id="stampName"></div>
+        <div class="stamp-date" id="stampDate"></div>
+        <div class="stamp-approved">✓ APPROVED</div>
+      </div>
+    </div>
+    <p style="color:#ccc; margin-top:15px;" id="stampMessage">Welcome!</p>
+    <button class="pastport-close" onclick="closePastportOverlay()">Continue Exploring →</button>
+  </div>
+</div>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ============ COUNTRY DATA ============
+const countries = [
+  {
+    id: 'japan', name: 'Japan', flag: '🇯🇵', capital: 'Tokyo',
+    continent: 'Asia', population: '125M', language: 'Japanese', currency: 'Yen (¥)',
+    pinX: 82, pinY: 35,
+    overview: 'Japan is an island nation in East Asia known for its blend of ancient traditions and cutting-edge technology. From serene temples to neon-lit cities, Japan offers a unique cultural experience.',
+    traditions: [
+      'Hanami (花見) — Cherry blossom viewing parties in spring, where friends and families gather under sakura trees',
+      'Tea Ceremony (茶道) — A ritualized form of preparing and drinking matcha green tea with deep spiritual meaning',
+      'Matsuri — Vibrant festivals with portable shrines, taiko drums, and traditional dances held throughout the year',
+      'Kimono — Traditional garment worn during special occasions such as weddings and coming-of-age ceremonies',
+      'Oshogatsu — New Year celebrations with temple visits, special foods (osechi), and family gatherings'
+    ],
+    food: [
+      'Sushi — Vinegared rice topped with fresh seafood, a globally beloved Japanese art form',
+      'Ramen — Rich noodle soup with various regional styles (tonkotsu, miso, shoyu)',
+      'Tempura — Lightly battered and deep-fried seafood and vegetables',
+      'Wagyu Beef — Premium marbled beef known for its melt-in-your-mouth texture',
+      'Takoyaki — Crispy octopus balls, a popular Osaka street food'
+    ],
+    places: [
+      'Mount Fuji — Japan\'s iconic sacred mountain standing at 3,776 meters',
+      'Fushimi Inari Shrine — Thousands of vermillion torii gates in Kyoto',
+      'Hiroshima Peace Memorial — A solemn reminder of WWII and a symbol of peace',
+      'Tokyo Skytree — The tallest tower in the world at 634 meters',
+      'Nara Park — Home to over 1,000 freely roaming sacred deer'
+    ],
+    etiquette: [
+      'Always bow when greeting — the deeper the bow, the more respect shown',
+      'Remove shoes before entering homes, temples, and some restaurants',
+      'Never tip — it can be considered rude or confusing in Japan',
+      'Use chopsticks properly — never stick them upright in rice (resembles funeral rites)',
+      'Speak quietly on public transportation; phone calls are considered impolite'
+    ],
+    daily: [
+      'Most people commute by trains — Tokyo\'s rail system carries 40 million riders daily',
+      'Vending machines are everywhere — selling drinks, snacks, and even hot meals',
+      'Cleanliness is paramount — there are very few public trash cans, yet streets are spotless',
+      'Convenience stores (konbini) are a way of life — open 24/7 with fresh food, ATMs, and services',
+      'Work culture is intense but changing — "work-life balance" is becoming more prioritized'
+    ]
+  },
+  {
+    id: 'france', name: 'France', flag: '🇫🇷', capital: 'Paris',
+    continent: 'Europe', population: '67M', language: 'French', currency: 'Euro (€)',
+    pinX: 47, pinY: 30,
+    overview: 'France is the world\'s most visited country, famous for its art, fashion, cuisine, and wine. The nation has profoundly influenced Western culture, philosophy, and democracy.',
+    traditions: [
+      'Bastille Day (July 14) — National holiday with fireworks, parades, and celebrations of the French Revolution',
+      'La Chandeleur — Crêpe Day on February 2nd; making crêpes while holding a coin brings good luck',
+      'Fête de la Musique — Free music performances across every city on June 21st',
+      'Galette des Rois — King\'s Cake eaten in January with a hidden charm inside',
+      'Vendanges — Grape harvest festivals celebrating French wine-making traditions'
+    ],
+    food: [
+      'Croissant — Buttery, flaky pastry that is the cornerstone of French breakfast',
+      'Coq au Vin — Chicken braised in red wine with mushrooms and onions',
+      'Crème Brûlée — Custard dessert with a caramelized sugar crust',
+      'Baguette — Iconic French bread with a crispy crust and soft interior; protected by law',
+      'Ratatouille — Provençal vegetable stew with eggplant, zucchini, and tomatoes'
+    ],
+    places: [
+      'Eiffel Tower — The global icon of Paris, built in 1889 for the World\'s Fair',
+      'Louvre Museum — World\'s largest art museum, home to the Mona Lisa',
+      'Palace of Versailles — Opulent royal château with the Hall of Mirrors',
+      'Mont Saint-Michel — Dramatic tidal island abbey in Normandy',
+      'French Riviera — Glamorous Mediterranean coastline including Nice and Cannes'
+    ],
+    etiquette: [
+      'Always say "Bonjour" when entering a shop — it\'s considered essential politeness',
+      'The "bise" (cheek kisses) is a standard greeting — number varies by region',
+      'Keep hands on the table during meals, not on your lap',
+      'Dress well — the French value a put-together appearance even for casual outings',
+      'Don\'t rush meals — dining is a social experience to be savored'
+    ],
+    daily: [
+      'The French typically enjoy a long lunch break, often 1-2 hours',
+      'Bakeries (boulangeries) are the heart of every neighborhood',
+      'The 35-hour work week gives more time for leisure and family',
+      'Café culture is central — sitting at a café terrace people-watching is a daily ritual',
+      'Markets (marchés) happen weekly in every town, selling fresh local produce'
+    ]
+  },
+  {
+    id: 'brazil', name: 'Brazil', flag: '🇧🇷', capital: 'Brasília',
+    continent: 'S. America', population: '214M', language: 'Portuguese', currency: 'Real (R$)',
+    pinX: 32, pinY: 62,
+    overview: 'Brazil is the largest country in South America, known for its Amazon rainforest, Carnival, football passion, and diverse culture blending Indigenous, African, and European influences.',
+    traditions: [
+      'Carnival — The world\'s biggest party with samba parades, costumes, and music in Rio de Janeiro',
+      'Festa Junina — June festivals celebrating harvest with bonfires, folk dances, and corn-based foods',
+      'Capoeira — Afro-Brazilian martial art disguised as dance, born from enslaved peoples\' resistance',
+      'Reveillon — New Year\'s Eve on the beach, wearing white and throwing flowers into the sea',
+      'Bumba Meu Boi — Theatrical folk tradition telling the story of a magical ox'
+    ],
+    food: [
+      'Feijoada — Rich black bean stew with pork, served with rice, farofa, and orange slices',
+      'Churrasco — Brazilian barbecue with various meats roasted on skewers over open flame',
+      'Pão de Queijo — Addictive cheesy bread rolls made with tapioca flour',
+      'Açaí Bowl — Frozen açaí berry purée topped with granola and fruits',
+      'Brigadeiro — Chocolate truffle-like sweets rolled in sprinkles, a party essential'
+    ],
+    places: [
+      'Christ the Redeemer — Iconic statue overlooking Rio from Corcovado Mountain',
+      'Amazon Rainforest — The world\'s largest tropical rainforest with unparalleled biodiversity',
+      'Iguazu Falls — Spectacular waterfall system on the border with Argentina',
+      'Sugarloaf Mountain — Granite peak with cable car rides and panoramic views of Rio',
+      'Salvador\'s Pelourinho — Colorful colonial historic center with Afro-Brazilian culture'
+    ],
+    etiquette: [
+      'Physical closeness is normal — Brazilians stand close and use lots of touch in conversation',
+      'Greetings involve hugs and cheek kisses, even among people meeting for the first time',
+      'Being fashionably late is acceptable and even expected in social situations',
+      'The "OK" hand gesture is considered offensive in Brazil — avoid using it',
+      'Small talk and personal questions are signs of warmth, not intrusion'
+    ],
+    daily: [
+      'Football (soccer) is a religion — pickup games happen on every street and beach',
+      'Beach culture is central — Copacabana and Ipanema are daily hangout spots',
+      'Family gatherings for Sunday lunch are a beloved weekly tradition',
+      'Music is everywhere — from samba and bossa nova to funk and sertanejo',
+      'Traffic in São Paulo is legendary — some commuters spend 3+ hours daily'
+    ]
+  },
+  {
+    id: 'egypt', name: 'Egypt', flag: '🇪🇬', capital: 'Cairo',
+    continent: 'Africa', population: '104M', language: 'Arabic', currency: 'Egyptian Pound',
+    pinX: 55, pinY: 40,
+    overview: 'Egypt is home to one of the world\'s oldest civilizations, with monumental pyramids, the Sphinx, and the Nile River. Modern Egypt blends ancient heritage with vibrant contemporary culture.',
+    traditions: [
+      'Sham el-Nessim — Spring festival dating back to pharaonic times, celebrated with outdoor picnics',
+      'Ramadan — Holy month of fasting, followed by Eid al-Fitr celebrations with feasts and gifts',
+      'Mulid — Festive celebrations of saints\' birthdays with music, sweets, and street parades',
+      'Henna Night — Bridal celebration where intricate henna designs are applied before weddings',
+      'Storytelling tradition — Egypt has a rich oral tradition including the "hakawati" (storyteller)'
+    ],
+    food: [
+      'Koshari — National dish mixing rice, lentils, pasta, and crispy onions with spicy tomato sauce',
+      'Ful Medames — Slow-cooked fava beans seasoned with olive oil, lemon, and cumin',
+      'Molokhia — Green soup made from jute leaves, served with rice and chicken',
+      'Shawarma — Rotating spit-roasted meat wrapped in bread with tahini and vegetables',
+      'Basbousa — Sweet semolina cake soaked in syrup, often topped with almonds'
+    ],
+    places: [
+      'Pyramids of Giza — The last surviving Wonder of the Ancient World',
+      'Valley of the Kings — Royal tombs near Luxor including Tutankhamun\'s tomb',
+      'Karnak Temple — Vast ancient temple complex that took 2,000 years to build',
+      'Abu Simbel — Massive rock temples carved by Ramesses II, relocated to save them from flooding',
+      'Khan el-Khalili — Historic bazaar in Cairo operating since the 14th century'
+    ],
+    etiquette: [
+      'Hospitality is sacred — you will always be offered tea or coffee when visiting',
+      'Use your right hand for eating and greeting; the left hand is considered unclean',
+      'Dress modestly, especially when visiting mosques and religious sites',
+      'Bargaining is expected and enjoyed in markets — never pay the first price',
+      'Respect prayer times — businesses may pause five times daily for prayers'
+    ],
+    daily: [
+      'Tea (shai) is the social lubricant — drunk throughout the day, strong and sweet',
+      'Cairo is one of the most densely populated cities in the world with 20+ million people',
+      'Family is the center of social life — extended families often live close together',
+      'Street food culture is vibrant — carts selling ful, falafel, and koshari are everywhere',
+      'The Nile remains crucial — it provides 95% of Egypt\'s water needs'
+    ]
+  },
+  {
+    id: 'italy', name: 'Italy', flag: '🇮🇹', capital: 'Rome',
+    continent: 'Europe', population: '59M', language: 'Italian', currency: 'Euro (€)',
+    pinX: 50.5, pinY: 32,
+    overview: 'Italy is the cradle of Western civilization, the Roman Empire, and the Renaissance. From its world-class art and architecture to its legendary cuisine, Italy enchants millions of visitors yearly.',
+    traditions: [
+      'Carnevale di Venezia — Venice Carnival with elaborate masks and costumes dating to the 12th century',
+      'Palio di Siena — Historic bareback horse race held in Siena\'s central piazza since 1644',
+      'Ferragosto (Aug 15) — Summer holiday when virtually all of Italy goes on vacation',
+      'La Passeggiata — Evening strolls through town centers for socializing and people-watching',
+      'Epiphany & La Befana — A kind witch brings gifts to children on January 6th'
+    ],
+    food: [
+      'Pizza Napoletana — Neapolitan pizza with San Marzano tomatoes and buffalo mozzarella',
+      'Pasta Carbonara — Roman pasta with eggs, pecorino cheese, guanciale, and black pepper',
+      'Gelato — Italian ice cream that\'s denser and more flavorful than regular ice cream',
+      'Risotto — Creamy rice dish, especially famous in Milan with saffron (alla Milanese)',
+      'Tiramisu — Iconic coffee-flavored dessert with mascarpone and ladyfingers'
+    ],
+    places: [
+      'Colosseum — Ancient Roman amphitheater that held 80,000 spectators',
+      'Venice Canals — Romantic city built on 118 small islands connected by bridges',
+      'Leaning Tower of Pisa — Famous bell tower tilting at about 4 degrees',
+      'Amalfi Coast — Stunning Mediterranean coastline with colorful cliffside villages',
+      'Vatican City — The world\'s smallest country, home to the Sistine Chapel'
+    ],
+    etiquette: [
+      'Cappuccino is only for morning — ordering one after 11am marks you as a tourist',
+      'Never put cheese on seafood pasta — it\'s considered a culinary offense',
+      'Greet with two cheek kisses (left cheek first) among friends and acquaintances',
+      '"Fare bella figura" — making a good impression in appearance and behavior is valued',
+      'Don\'t ask for a "to-go" box — meals are meant to be enjoyed fully at the table'
+    ],
+    daily: [
+      'Italians enjoy a proper sit-down lunch, often the biggest meal of the day',
+      'The "aperitivo" hour (6-8pm) features drinks and complimentary snacks at bars',
+      'Family Sunday lunch is sacred — multiple courses and hours of conversation',
+      'Coffee bars are the social center — Italians stand at the bar for a quick espresso',
+      'Siesta culture exists in southern Italy — shops may close from 1-4pm'
+    ]
+  },
+  {
+    id: 'india', name: 'India', flag: '🇮🇳', capital: 'New Delhi',
+    continent: 'Asia', population: '1.4B', language: 'Hindi/English', currency: 'Rupee (₹)',
+    pinX: 69, pinY: 42,
+    overview: 'India is a vast subcontinent of incredible diversity — in languages, religions, cuisines, and landscapes. It is the birthplace of Hinduism, Buddhism, Jainism, and Sikhism.',
+    traditions: [
+      'Diwali — Festival of Lights celebrated with oil lamps, fireworks, sweets, and family gatherings',
+      'Holi — Festival of Colors where people throw colored powder and water at each other',
+      'Namaste greeting — Pressing palms together with a slight bow as a sign of respect',
+      'Rangoli — Decorative patterns made on floors with colored powder during festivals',
+      'Indian Weddings — Multi-day celebrations with elaborate ceremonies, food, and dancing'
+    ],
+    food: [
+      'Biryani — Fragrant layered rice dish with spices, meat or vegetables, a celebration staple',
+      'Butter Chicken — Creamy tomato-based curry with tender chicken, invented in Delhi',
+      'Dosa — Crispy fermented rice crepe filled with spiced potato (masala dosa)',
+      'Samosa — Fried pastry filled with spiced potatoes and peas, the king of Indian snacks',
+      'Chai — Spiced tea with cardamom, ginger, and milk — integral to daily life'
+    ],
+    places: [
+      'Taj Mahal — Magnificent marble mausoleum in Agra, a monument to eternal love',
+      'Varanasi — One of the world\'s oldest continuously inhabited cities on the Ganges',
+      'Jaipur (Pink City) — Royal Rajasthani city with stunning palaces and forts',
+      'Kerala Backwaters — Tranquil network of canals, lakes, and lagoons in southern India',
+      'Golden Temple — Holiest Sikh gurdwara in Amritsar, serving free meals to 100,000+ daily'
+    ],
+    etiquette: [
+      'Remove shoes before entering homes and temples',
+      'Eat with your right hand when using hands — left hand is considered unclean',
+      'Head wobble can mean yes, no, or maybe — context is everything',
+      'Touching elders\' feet is a sign of deep respect',
+      'Avoid public displays of affection — Indian society is generally conservative'
+    ],
+    daily: [
+      'Cricket is a national obsession — matches bring the country to a standstill',
+      'Auto-rickshaws and crowded trains are the main modes of transport',
+      'Street food is a way of life — from chaat to pani puri, every city has specialties',
+      'Joint families (multiple generations under one roof) are still common',
+      'Bollywood movies and music are central to Indian pop culture'
+    ]
+  },
+  {
+    id: 'turkey', name: 'Turkey', flag: '🇹🇷', capital: 'Ankara',
+    continent: 'Europe/Asia', population: '85M', language: 'Turkish', currency: 'Lira (₺)',
+    pinX: 56, pinY: 34,
+    overview: 'Turkey bridges Europe and Asia both geographically and culturally. It is heir to the Ottoman Empire and ancient civilizations, offering incredible historical sites and warm hospitality.',
+    traditions: [
+      'Turkish Tea Culture — Tea (çay) is offered everywhere and refusing is considered impolite',
+      'Oil Wrestling (Yağlı Güreş) — Ancient sport where wrestlers cover themselves in olive oil',
+      'Whirling Dervishes — Sufi spiritual ceremony of spinning meditation in Konya',
+      'Evil Eye (Nazar) — Blue eye charms hung everywhere for protection against bad luck',
+      'Bayram Celebrations — Eid holidays with family visits, sweets, and giving money to children'
+    ],
+    food: [
+      'Kebab — Turkish kebabs come in dozens of varieties (Adana, İskender, Şiş)',
+      'Baklava — Layers of phyllo dough filled with pistachios and soaked in syrup',
+      'Manti — Turkish dumplings filled with spiced meat, topped with yogurt and garlic butter',
+      'Simit — Circular bread covered in sesame seeds, Turkey\'s answer to the bagel',
+      'Turkish Breakfast — Elaborate spread with cheeses, olives, eggs, honey, and fresh bread'
+    ],
+    places: [
+      'Hagia Sophia — Architectural masterpiece in Istanbul, built as a cathedral in 537 AD',
+      'Cappadocia — Surreal landscape with fairy chimneys and hot air balloon rides',
+      'Ephesus — Remarkably preserved ancient Greek/Roman city with the Library of Celsus',
+      'Pamukkale — White travertine terraces with thermal pools cascading down a hillside',
+      'Grand Bazaar — One of the world\'s oldest and largest covered markets with 4,000+ shops'
+    ],
+    etiquette: [
+      'Always accept offered tea or coffee — hospitality is a core Turkish value',
+      'Remove shoes when entering a Turkish home',
+      'Don\'t blow your nose at the dinner table — excuse yourself',
+      'Show respect to elders — greet older people first and use formal address',
+      'Bringing a small gift when visiting someone\'s home is appreciated'
+    ],
+    daily: [
+      'Tea is consumed throughout the day — Turkey has the highest per capita tea consumption',
+      'Turkish baths (hamam) are still popular for relaxation and socializing',
+      'Family ties are very strong — Sunday family lunches are important',
+      'Bazaars and markets are still the preferred way to shop for many Turks',
+      'Football (soccer) creates passionate rivalries especially in Istanbul'
+    ]
+  },
+  {
+    id: 'mexico', name: 'Mexico', flag: '🇲🇽', capital: 'Mexico City',
+    continent: 'N. America', population: '130M', language: 'Spanish', currency: 'Peso ($)',
+    pinX: 17, pinY: 42,
+    overview: 'Mexico is a land of ancient civilizations (Aztec, Maya), vibrant colors, incredible food, and warm people. Its culture is a rich fusion of Indigenous and Spanish colonial influences.',
+    traditions: [
+      'Día de los Muertos — Day of the Dead celebration honoring deceased loved ones with altars and marigolds',
+      'Quinceañera — Elaborate 15th birthday celebration marking a girl\'s transition to womanhood',
+      'Piñata — Paper-mâché figure filled with candy, broken during celebrations',
+      'Mariachi Music — Traditional ensemble with trumpets, violins, and guitars at celebrations',
+      'Las Posadas — Nine-day Christmas celebration reenacting Mary and Joseph\'s journey'
+    ],
+    food: [
+      'Tacos — Corn tortillas filled with endless varieties of meats, salsas, and toppings',
+      'Mole — Complex sauce with 20+ ingredients including chili peppers and chocolate',
+      'Guacamole — Fresh avocado dip with lime, cilantro, and chili — originated in Aztec culture',
+      'Tamales — Corn dough filled with meat or cheese, wrapped in corn husks and steamed',
+      'Churros — Fried dough coated in cinnamon sugar, dipped in chocolate sauce'
+    ],
+    places: [
+      'Chichén Itzá — Ancient Maya pyramid and one of the New Seven Wonders of the World',
+      'Teotihuacán — Massive ancient city with the Pyramid of the Sun near Mexico City',
+      'Cenotes of Yucatán — Natural sinkholes with crystal-clear water, sacred to the Maya',
+      'Oaxaca — Cultural capital with colonial architecture and rich Indigenous traditions',
+      'Copper Canyon — A series of canyons larger and deeper than the Grand Canyon'
+    ],
+    etiquette: [
+      'Greet everyone individually with a handshake or cheek kiss upon arriving',
+      'Being late is socially acceptable — "Mexican time" is 30 minutes to an hour flexible',
+      'Use "usted" (formal you) with elders and authority figures',
+      'Compliment the cook — appreciating food is very important in Mexican culture',
+      'Avoid pointing with your finger — use your whole hand or lips to gesture direction'
+    ],
+    daily: [
+      'The main meal (comida) is eaten around 2-4pm and is the biggest meal of the day',
+      'Markets (tianguis) are central to daily shopping for fresh produce and goods',
+      'Family is the cornerstone — extended family gathers regularly',
+      'Football and boxing are the most popular sports',
+      'Street food vendors (puestos) are on every corner serving tacos, elote, and more'
+    ]
+  },
+  {
+    id: 'australia', name: 'Australia', flag: '🇦🇺', capital: 'Canberra',
+    continent: 'Oceania', population: '26M', language: 'English', currency: 'AUD ($)',
+    pinX: 85, pinY: 70,
+    overview: 'Australia is a continent-country known for its unique wildlife, stunning natural landscapes, Indigenous Aboriginal culture, and laid-back lifestyle. It\'s the world\'s sixth-largest country.',
+    traditions: [
+      'ANZAC Day — Commemorating soldiers with dawn services and the baking of ANZAC biscuits',
+      'Aboriginal Dreamtime — Indigenous creation stories and spiritual beliefs spanning 65,000+ years',
+      'Aussie BBQ — Barbecues are a social institution, often held in public parks',
+      'Australia Day (Jan 26) — National celebrations with fireworks, though it\'s also a day of reflection',
+      'Boxing Day Cricket — Watching the test match at the MCG is an Australian tradition'
+    ],
+    food: [
+      'Vegemite on Toast — Iconic yeast extract spread that Australians grow up eating',
+      'Meat Pie — Savory pastry filled with minced meat and gravy, the unofficial national dish',
+      'Lamingtons — Sponge cake cubes coated in chocolate and coconut',
+      'Barramundi — Popular native fish, often grilled or pan-fried',
+      'Tim Tams — Chocolate-coated biscuit that Australians are passionate about'
+    ],
+    places: [
+      'Great Barrier Reef — World\'s largest coral reef system, visible from space',
+      'Uluru (Ayers Rock) — Sacred Aboriginal monolith in the heart of the Red Centre',
+      'Sydney Opera House — Architectural icon with its distinctive sail-shaped shells',
+      'Great Ocean Road — Coastal drive featuring the Twelve Apostles rock formations',
+      'Kakadu National Park — Vast wilderness with ancient Aboriginal rock art'
+    ],
+    etiquette: [
+      '"Tall poppy syndrome" — Don\'t boast or show off; humility and self-deprecation are valued',
+      'Australians use first names immediately, even in business settings',
+      'Bring a bottle of wine or a "slab" (case of beer) when invited to someone\'s home',
+      '"No worries" is the national motto — Aussies are generally relaxed and easygoing',
+      'Tipping is appreciated but not expected — service workers are well-paid'
+    ],
+    daily: [
+      'Coffee culture is serious — Melbourne is considered one of the world\'s best coffee cities',
+      'Beach culture is central — most Australians live within an hour of the coast',
+      'Sport is huge — AFL, cricket, rugby, and swimming are national obsessions',
+      'The "she\'ll be right" attitude means Australians tend to be optimistic and laid-back',
+      'Wildlife encounters are real — kangaroos, koalas, and even snakes are part of daily life'
+    ]
+  },
+  {
+    id: 'china', name: 'China', flag: '🇨🇳', capital: 'Beijing',
+    continent: 'Asia', population: '1.4B', language: 'Mandarin', currency: 'Yuan (¥)',
+    pinX: 77, pinY: 36,
+    overview: 'China is the world\'s most populous country with over 5,000 years of continuous civilization. It is a global powerhouse that balances ancient traditions with rapid modernization.',
+    traditions: [
+      'Chinese New Year — The most important holiday with red envelopes, lion dances, and fireworks',
+      'Dragon Boat Festival — Racing dragon boats and eating zongzi (rice dumplings)',
+      'Mid-Autumn Festival — Celebrating harvest with mooncakes and lanterns under the full moon',
+      'Calligraphy — The art of beautiful writing, considered one of the highest art forms',
+      'Martial Arts — Kung fu, Tai Chi, and Wushu are deeply embedded in Chinese culture'
+    ],
+    food: [
+      'Peking Duck — Crispy roasted duck served with thin pancakes and hoisin sauce',
+      'Dim Sum — Cantonese tradition of small dishes served with tea (yum cha)',
+      'Kung Pao Chicken — Spicy stir-fry with peanuts from Sichuan cuisine',
+      'Hot Pot — Communal boiling pot where diners cook their own ingredients at the table',
+      'Xiaolongbao — Soup dumplings from Shanghai with a burst of broth inside'
+    ],
+    places: [
+      'Great Wall of China — 13,000-mile fortification visible stretching across northern China',
+      'Forbidden City — Imperial palace complex in Beijing with 9,999 rooms',
+      'Terracotta Army — Thousands of life-sized clay soldiers guarding Emperor Qin\'s tomb',
+      'Li River — Stunning karst mountain landscape in Guilin, as seen on the 20 yuan note',
+      'The Bund — Shanghai\'s iconic waterfront showcasing colonial and modern architecture'
+    ],
+    etiquette: [
+      'Present and receive business cards with both hands — treat them with respect',
+      'Don\'t stick chopsticks upright in rice — it resembles funeral incense',
+      'Gift-giving is important but avoid clocks (associated with death) and white wrapping',
+      '"Saving face" is crucial — avoid embarrassing anyone publicly',
+      'Toasting with "ganbei" (bottoms up) is common during meals and celebrations'
+    ],
+    daily: [
+      'WeChat is used for everything — messaging, payments, ordering food, and social media',
+      'Morning exercises in parks (tai chi, dancing) are common among older generations',
+      'Tea culture is ancient and varied — from green tea to pu-erh ceremonies',
+      'High-speed trains connect major cities — China has the world\'s largest HSR network',
+      'The concept of "guanxi" (relationships/networking) is central to business and social life'
+    ]
+  },
+  {
+    id: 'spain', name: 'Spain', flag: '🇪🇸', capital: 'Madrid',
+    continent: 'Europe', population: '47M', language: 'Spanish', currency: 'Euro (€)',
+    pinX: 44.5, pinY: 34,
+    overview: 'Spain is a vibrant European country known for its passionate culture, flamenco music, bullfighting heritage, stunning Moorish architecture, and some of the world\'s best cuisine.',
+    traditions: [
+      'La Tomatina — Massive tomato-throwing festival in Buñol every August',
+      'Running of the Bulls — San Fermín festival in Pamplona with bull runs through streets',
+      'Flamenco — Passionate dance form originating from Andalusia with guitar, singing, and clapping',
+      'Las Fallas — Valencia\'s festival of burning giant artistic sculptures',
+      'Three Kings Day (Jan 6) — The main gift-giving day for Spanish children, not Christmas'
+    ],
+    food: [
+      'Paella — Saffron-infused rice dish with seafood or meat, originating from Valencia',
+      'Tapas — Small shared dishes ranging from olives to patatas bravas to jamón',
+      'Jamón Ibérico — Premium dry-cured ham from acorn-fed Iberian pigs',
+      'Gazpacho — Cold tomato soup perfect for hot Spanish summers',
+      'Churros con Chocolate — Fried dough sticks dipped in thick hot chocolate'
+    ],
+    places: [
+      'Sagrada Familia — Gaudí\'s unfinished masterpiece basilica in Barcelona',
+      'Alhambra — Stunning Moorish palace complex in Granada with intricate Islamic art',
+      'Plaza de España, Seville — Grand semicircular plaza with tiled alcoves for each province',
+      'Camino de Santiago — Ancient 500-mile pilgrimage route ending in Santiago de Compostela',
+      'Park Güell — Gaudí\'s whimsical mosaic park overlooking Barcelona'
+    ],
+    etiquette: [
+      'Dinner is late — typically 9-10pm, and lunch is around 2-3pm',
+      'Two cheek kisses (right then left) when greeting friends and acquaintances',
+      'Don\'t expect fast service at restaurants — meals are meant to be leisurely',
+      'Siesta culture is real — many shops close between 2-5pm',
+      'Spaniards value personal space less — conversations happen at close distance'
+    ],
+    daily: [
+      'The paseo (evening walk) is a daily social ritual in towns across Spain',
+      'Nightlife starts very late — clubs don\'t fill up until 2am',
+      'Football (soccer) rivalries between Real Madrid and Barcelona dominate culture',
+      'Socializing at bars and terraces is a huge part of daily life',
+      'Spain has more bars per capita than any other EU country'
+    ]
+  },
+  {
+    id: 'germany', name: 'Germany', flag: '🇩🇪', capital: 'Berlin',
+    continent: 'Europe', population: '83M', language: 'German', currency: 'Euro (€)',
+    pinX: 49.5, pinY: 27,
+    overview: 'Germany is Europe\'s economic powerhouse, known for engineering excellence, rich history, vibrant arts scene, and its famous beer culture. From medieval castles to modern innovation hubs.',
+    traditions: [
+      'Oktoberfest — World\'s largest folk festival in Munich with beer, pretzels, and lederhosen',
+      'Christmas Markets (Weihnachtsmärkte) — Festive markets with handcrafts, Glühwein, and treats',
+      'Karneval — Pre-Lenten carnival celebrations especially in Cologne and Düsseldorf',
+      'Schultüte — Giant decorated cone filled with treats given to children on their first day of school',
+      'Maibaum — Maypole decorating tradition in Bavarian villages every May'
+    ],
+    food: [
+      'Bratwurst — Grilled sausage served with mustard and bread, with regional varieties',
+      'Pretzel (Brezel) — Soft, twisted bread with coarse salt, iconic German snack',
+      'Schnitzel — Breaded and fried veal or pork cutlet, often served with potato salad',
+      'Sauerbraten — Pot roast marinated in vinegar and spices for days before cooking',
+      'Black Forest Cake — Chocolate cake with cherries, cream, and kirsch liqueur'
+    ],
+    places: [
+      'Brandenburg Gate — Iconic Berlin landmark symbolizing German reunification',
+      'Neuschwanstein Castle — Fairy-tale castle that inspired Disney\'s Sleeping Beauty Castle',
+      'Cologne Cathedral — Gothic masterpiece that took 632 years to complete',
+      'Berlin Wall Memorial — Preserved sections of the wall that divided East and West',
+      'Rhine Valley — Romantic river valley with vineyards and medieval castles'
+    ],
+    etiquette: [
+      'Punctuality is extremely important — being even 5 minutes late is frowned upon',
+      'Use "Sie" (formal you) until invited to use "du" (informal)',
+      'Always shake hands when meeting and leaving',
+      'Recycling is serious — sort waste carefully into multiple bins',
+      'Don\'t jaywalk — even if no cars are coming, Germans wait for the green signal'
+    ],
+    daily: [
+      'Bread is sacred — Germany has over 3,200 officially registered types of bread',
+      'Sunday is a rest day — most shops are closed by law (Sonntagsruhe)',
+      'Beer gardens are central social spaces, especially in Bavaria',
+      'Cycling is a major form of transportation — cities have excellent bike infrastructure',
+      'German efficiency extends to daily life — things run on schedule'
+    ]
+  },
+  {
+    id: 'southkorea', name: 'South Korea', flag: '🇰🇷', capital: 'Seoul',
+    continent: 'Asia', population: '52M', language: 'Korean', currency: 'Won (₩)',
+    pinX: 80.5, pinY: 34,
+    overview: 'South Korea is a dynamic country where ancient Buddhist temples coexist with K-pop culture and cutting-edge technology. It\'s one of Asia\'s most innovative and culturally influential nations.',
+    traditions: [
+      'Chuseok — Korean Thanksgiving with family reunions, ancestral rites, and traditional games',
+      'Seollal — Lunar New Year celebration with bowing to elders and eating tteokguk',
+      'Hanbok — Traditional Korean clothing worn during festivals and special occasions',
+      'Jjimjilbang — Korean bathhouse culture for socializing and relaxation',
+      'K-Pop Culture — Global music phenomenon with bands like BTS and BLACKPINK'
+    ],
+    food: [
+      'Kimchi — Fermented spicy cabbage, present at every Korean meal for centuries',
+      'Bibimbap — Mixed rice bowl with vegetables, meat, egg, and gochujang sauce',
+      'Korean BBQ — Grilling marinated meats at the table with side dishes (banchan)',
+      'Tteokbokki — Spicy stir-fried rice cakes, popular street food',
+      'Bulgogi — Thinly sliced marinated beef, sweet and savory'
+    ],
+    places: [
+      'Gyeongbokgung Palace — Grand Joseon Dynasty palace in central Seoul',
+      'DMZ — The heavily fortified border between North and South Korea',
+      'Jeju Island — Volcanic island with unique lava formations and beautiful beaches',
+      'Bukchon Hanok Village — Traditional Korean houses in the heart of Seoul',
+      'N Seoul Tower — Iconic tower on Namsan Mountain with panoramic views'
+    ],
+    etiquette: [
+      'Always use two hands when giving or receiving items from elders',
+      'Pour drinks for others, never for yourself — let someone else pour yours',
+      'Age hierarchy is very important — always ask someone\'s age to know how to address them',
+      'Bowing is the standard greeting — depth varies with respect level',
+      'Remove shoes when entering homes, many restaurants, and some offices'
+    ],
+    daily: [
+      'PC bangs (internet cafes) and gaming culture are huge — esports is a national passion',
+      'Skincare routines are elaborate — the famous "10-step Korean skincare" regimen',
+      'Delivery culture is incredibly fast — food, groceries, and goods arrive within hours',
+      'Study culture is intense — students study late at academies (hagwons)',
+      'Convenience stores are social hubs — offering meals, charging stations, and seating areas'
+    ]
+  },
+  {
+    id: 'morocco', name: 'Morocco', flag: '🇲🇦', capital: 'Rabat',
+    continent: 'Africa', population: '37M', language: 'Arabic/French', currency: 'Dirham',
+    pinX: 43, pinY: 38,
+    overview: 'Morocco is a North African gem where Arab, Berber, and French influences create a unique cultural tapestry. Its colorful medinas, Sahara Desert, and aromatic cuisine captivate every visitor.',
+    traditions: [
+      'Mint Tea Ceremony — Pouring tea from a height to create foam, served three times as tradition',
+      'Fantasia (Tbourida) — Horseback riders in traditional dress performing synchronized charges',
+      'Hammam — Public bathhouse ritual combining steam, scrubbing, and socializing',
+      'Berber Carpets — Hand-woven rugs with ancient Amazigh symbols and patterns',
+      'Gnawa Music — Spiritual trance music blending African, Berber, and Sufi traditions'
+    ],
+    food: [
+      'Tagine — Slow-cooked stew named after the conical clay pot it\'s cooked in',
+      'Couscous — Steamed semolina granules with vegetables and meat, the Friday family meal',
+      'Pastilla (B\'stilla) — Savory-sweet pie with pigeon or chicken, almonds, and cinnamon',
+      'Harira — Hearty tomato-based soup traditionally served to break the Ramadan fast',
+      'Moroccan Mint Tea — Sweet green tea with fresh mint, called "Berber whiskey"'
+    ],
+    places: [
+      'Marrakech Medina — Labyrinthine old city with souks, riads, and Jemaa el-Fnaa square',
+      'Sahara Desert — Experience camping under stars in the world\'s largest hot desert',
+      'Chefchaouen — The "Blue Pearl" — a mountain town painted entirely in shades of blue',
+      'Hassan II Mosque — Casablanca\'s stunning mosque with the world\'s tallest minaret',
+      'Fez el Bali — World\'s largest car-free urban area and oldest medieval medina'
+    ],
+    etiquette: [
+      'Accept tea when offered — refusing hospitality is considered rude',
+      'Eat with your right hand when sharing communal dishes',
+      'Dress modestly, especially outside tourist areas',
+      'Bargaining is expected in souks — start at half the asking price',
+      'Ask permission before photographing people, especially in rural areas'
+    ],
+    daily: [
+      'The souk (market) is the center of commerce and social interaction',
+      'Friday is the holy day — families gather for a couscous lunch after mosque',
+      'Languages switch fluidly between Arabic, French, Amazigh, and Darija (Moroccan Arabic)',
+      'Riads (traditional houses with courtyards) are common residential architecture',
+      'Call to prayer sounds five times daily from mosques across every city'
+    ]
+  },
+  {
+    id: 'argentina', name: 'Argentina', flag: '🇦🇷', capital: 'Buenos Aires',
+    continent: 'S. America', population: '46M', language: 'Spanish', currency: 'Peso ($)',
+    pinX: 28, pinY: 77,
+    overview: 'Argentina is a land of passionate tango, world-class beef, dramatic Patagonian landscapes, and vibrant urban culture. It\'s the eighth-largest country in the world with diverse ecosystems.',
+    traditions: [
+      'Tango — Sensual partner dance born in Buenos Aires, now a UNESCO cultural heritage',
+      'Asado — Weekend barbecue ritual that is the social cornerstone of Argentine life',
+      'Mate — Sharing yerba mate tea from a communal gourd is a daily bonding ritual',
+      'Gaucho Culture — Argentina\'s cowboys who represent rural identity and independence',
+      'Carnival in Gualeguaychú — Argentina\'s largest carnival with elaborate costumes'
+    ],
+    food: [
+      'Asado — Slow-grilled meats (beef ribs, chorizo, morcilla) over wood-fired grill',
+      'Empanadas — Baked or fried pastries with various fillings, different in each province',
+      'Dulce de Leche — Caramelized milk spread used in everything from pancakes to ice cream',
+      'Milanesa — Breaded and fried cutlet, often served with mashed potatoes',
+      'Alfajores — Cookie sandwiches filled with dulce de leche and coated in chocolate'
+    ],
+    places: [
+      'Iguazú Falls — Spectacular waterfall system spanning the Argentina-Brazil border',
+      'Patagonia — Vast wilderness with glaciers, mountains, and penguins',
+      'Buenos Aires\' La Boca — Colorful neighborhood famous for tango and street art',
+      'Perito Moreno Glacier — One of the few advancing glaciers in the world',
+      'Mendoza — Wine capital of South America at the foot of the Andes'
+    ],
+    etiquette: [
+      'Greet everyone with a kiss on the right cheek, even when meeting for the first time',
+      'Arriving on time to social events is actually considered rude — come 30-60 minutes late',
+      'Don\'t pour mate for yourself — the "cebador" serves everyone in the circle',
+      'Personal space is small — Argentines stand close and are very tactile',
+      'Never criticize Argentine beef or football — both are sacred'
+    ],
+    daily: [
+      'Dinner is extremely late — restaurants fill up around 10pm',
+      'Mate is drunk throughout the day — at work, school, parks, everywhere',
+      'Football (soccer) is not just a sport but an identity — Maradona is a deity',
+      'Psychotherapy is popular — Buenos Aires has the most psychologists per capita worldwide',
+      'The "siesta" concept means many shops close from 1-4pm'
+    ]
+  },
+  {
+    id: 'thailand', name: 'Thailand', flag: '🇹🇭', capital: 'Bangkok',
+    continent: 'Asia', population: '72M', language: 'Thai', currency: 'Baht (฿)',
+    pinX: 75, pinY: 48,
+    overview: 'Thailand, the "Land of Smiles," is a Southeast Asian kingdom renowned for ornate Buddhist temples, tropical beaches, royal heritage, and one of the world\'s most beloved cuisines.',
+    traditions: [
+      'Songkran — Thai New Year (April 13-15) celebrated with massive city-wide water fights',
+      'Loy Krathong — Festival of Lights where floating baskets are released on rivers',
+      'Wai Greeting — Pressing palms together with a bow, the height of hands shows respect level',
+      'Buddhist Monk Alms — Morning ritual where monks walk through streets collecting food offerings',
+      'Royal Family Reverence — Deep respect for the Thai monarchy is central to culture'
+    ],
+    food: [
+      'Pad Thai — Stir-fried rice noodles with shrimp, peanuts, and lime — Thailand\'s signature dish',
+      'Tom Yum Goong — Spicy and sour shrimp soup with lemongrass and galangal',
+      'Green Curry — Coconut-based curry with Thai basil, one of many Thai curry varieties',
+      'Mango Sticky Rice — Sweet dessert of ripe mango with coconut-flavored sticky rice',
+      'Som Tum — Spicy green papaya salad pounded in a mortar, originally from Isaan'
+    ],
+    places: [
+      'Grand Palace, Bangkok — Dazzling royal complex with the Emerald Buddha temple',
+      'Phi Phi Islands — Stunning limestone cliffs and turquoise waters in the Andaman Sea',
+      'Ayutthaya — Ruins of the ancient Siamese capital with magnificent Buddha statues',
+      'Chiang Mai Temples — Northern city with 300+ Buddhist temples and night markets',
+      'Railay Beach — Dramatic karst cliffs and pristine beach accessible only by boat'
+    ],
+    etiquette: [
+      'Never touch anyone\'s head — it\'s considered the most sacred part of the body',
+      'Don\'t point your feet at people or Buddha images — feet are the lowest part',
+      'Always show respect to Buddha images — don\'t climb on or pose disrespectfully with them',
+      'Stand for the royal anthem played before movies and at 8am and 6pm daily',
+      'Remove shoes before entering temples and homes'
+    ],
+    daily: [
+      'Street food is a way of life — many Thais eat most meals from street vendors',
+      'Buddhism shapes daily life — 95% of Thais are Buddhist and visit temples regularly',
+      'Tuk-tuks, motorbike taxis, and longtail boats are common transportation',
+      'The Thai concept of "sanuk" (having fun) means finding joy in everything you do',
+      'Night markets are social hubs for food, shopping, and entertainment'
+    ]
+  },
+  {
+    id: 'kenya', name: 'Kenya', flag: '🇰🇪', capital: 'Nairobi',
+    continent: 'Africa', population: '54M', language: 'Swahili/English', currency: 'Shilling (KSh)',
+    pinX: 58, pinY: 55,
+    overview: 'Kenya is an East African country known for its dramatic wildlife safaris, Great Rift Valley, diverse ethnic groups, and world-champion long-distance runners. It straddles the equator.',
+    traditions: [
+      'Maasai Jumping Dance (Adumu) — Warriors compete to jump highest as a display of strength',
+      'Harambee — Community spirit of pulling together and collective fundraising efforts',
+      'Storytelling — Oral tradition of sharing history, morals, and folklore around evening fires',
+      'Beadwork — Intricate beaded jewelry and decoration, especially among Maasai and Samburu',
+      'Uhuru Day — Celebrating Kenyan independence from British colonial rule on December 12'
+    ],
+    food: [
+      'Nyama Choma — Grilled meat (usually goat) that is Kenya\'s most popular social food',
+      'Ugali — Firm cornmeal porridge that is the staple starch eaten with every meal',
+      'Sukuma Wiki — Collard greens sautéed with onions and tomatoes, a daily side dish',
+      'Chapati — Flatbread adopted from Indian cuisine, now a Kenyan staple',
+      'Mandazi — Sweet fried dough similar to a doughnut, eaten for breakfast with tea'
+    ],
+    places: [
+      'Maasai Mara — World-famous game reserve with the Great Migration of wildebeest',
+      'Mount Kenya — Africa\'s second-highest peak with glaciers on the equator',
+      'Lamu Old Town — UNESCO-listed Swahili settlement with ancient stone architecture',
+      'Lake Nakuru — Flamingo-filled soda lake in the Great Rift Valley',
+      'Amboseli National Park — Elephant herds with views of Mount Kilimanjaro'
+    ],
+    etiquette: [
+      'Greetings are lengthy and important — always ask about family and health',
+      'Use your right hand for eating and greetings',
+      'Respect for elders is paramount — stand when an elder enters the room',
+      'Dress conservatively, especially along the Muslim-majority coast',
+      'Asking personal questions is normal — it shows genuine interest'
+    ],
+    daily: [
+      'M-Pesa mobile money system — Kenya pioneered mobile banking, used by almost everyone',
+      'Matatus (shared minibuses) are the main public transport, often colorfully decorated',
+      'Tea (chai) is the most popular drink — Kenya is a top global tea producer',
+      'Running is deeply embedded — Kenyan athletes dominate world marathon competitions',
+      'Wildlife isn\'t just in parks — animals sometimes wander through urban areas near reserves'
+    ]
+  },
+  {
+    id: 'greece', name: 'Greece', flag: '🇬🇷', capital: 'Athens',
+    continent: 'Europe', population: '10M', language: 'Greek', currency: 'Euro (€)',
+    pinX: 53, pinY: 34.5,
+    overview: 'Greece is the birthplace of democracy, Western philosophy, the Olympic Games, and classical architecture. Its thousands of islands, ancient ruins, and Mediterranean lifestyle make it timeless.',
+    traditions: [
+      'Greek Easter — The most important holiday with midnight services, fireworks, and roast lamb',
+      'Name Days — Celebrated more than birthdays; each day honors a saint and people with that name',
+      'Plate Smashing — Breaking plates during celebrations as an expression of joy (now mostly at events)',
+      'Greek Dancing — Traditional circle dances like sirtaki and kalamatianos at every celebration',
+      'Evil Eye (Mati) — Belief in the evil eye with blue glass charms for protection'
+    ],
+    food: [
+      'Moussaka — Layered casserole of eggplant, minced meat, and béchamel sauce',
+      'Souvlaki — Grilled meat skewers served in pita with tzatziki, tomatoes, and onions',
+      'Greek Salad — Fresh tomatoes, cucumber, olives, feta cheese, and olive oil',
+      'Spanakopita — Spinach and feta cheese pie in flaky phyllo pastry',
+      'Baklava — Layered phyllo with walnuts and honey syrup (shared heritage with Turkey)'
+    ],
+    places: [
+      'Acropolis of Athens — Ancient citadel with the Parthenon temple dedicated to Athena',
+      'Santorini — Iconic island with white-washed buildings and blue domes over the caldera',
+      'Meteora — Monasteries perched atop towering rock pillars in Thessaly',
+      'Delphi — Ancient sanctuary where the Oracle delivered prophecies to the ancient world',
+      'Crete — Largest Greek island with Minoan palace ruins and stunning gorges'
+    ],
+    etiquette: [
+      'Greeks are extremely hospitable — refusing food or drink can be offensive',
+      'Don\'t show an open palm ("moutza") — it\'s an insult dating back to Byzantine times',
+      'Arrive 30 minutes late to dinner parties — punctuality isn\'t expected socially',
+      'Greek conversations are loud and animated — it\'s passion, not anger',
+      'Compliments on someone\'s home may lead them to offer you the item — it\'s tradition'
+    ],
+    daily: [
+      'Coffee culture is essential — Greek coffee and frappé are daily rituals at kafeneia',
+      'Lunch is the main meal, typically around 2-3pm, followed by rest',
+      'Family is central — Greeks maintain very close ties with extended family',
+      'The "volta" (evening stroll) is a daily social tradition in towns and villages',
+      'Summer revolves around the islands — August is when Athens empties'
+    ]
+  },
+  {
+    id: 'russia', name: 'Russia', flag: '🇷🇺', capital: 'Moscow',
+    continent: 'Europe/Asia', population: '144M', language: 'Russian', currency: 'Ruble (₽)',
+    pinX: 65, pinY: 22,
+    overview: 'Russia is the world\'s largest country, spanning 11 time zones across two continents. Its rich culture includes iconic literature, ballet, architecture, and a complex history from tsars to space exploration.',
+    traditions: [
+      'Maslenitsa — "Butter Week" celebrating the end of winter with blini (pancakes) and festivities',
+      'Banya — Traditional Russian steam bath ritual for health and socializing',
+      'Matryoshka Dolls — Iconic nesting dolls representing Russian folk art',
+      'New Year\'s Eve — The biggest Russian holiday, bigger than Christmas, with Ded Moroz (Grandfather Frost)',
+      'Russian Ballet — World-class tradition from Bolshoi and Mariinsky theaters'
+    ],
+    food: [
+      'Borscht — Vibrant beetroot soup served hot or cold with sour cream (smetana)',
+      'Blini — Thin pancakes served with caviar, sour cream, or jam',
+      'Pelmeni — Siberian dumplings filled with minced meat, boiled and served with butter',
+      'Beef Stroganoff — Sautéed beef in sour cream sauce, a Russian classic since the 1890s',
+      'Olivier Salad — Potato salad with peas, carrots, and mayonnaise, essential at every New Year\'s table'
+    ],
+    places: [
+      'Red Square & Kremlin — Moscow\'s iconic center of Russian power and history',
+      'St. Basil\'s Cathedral — Colorful onion-domed cathedral, symbol of Russia',
+      'Hermitage Museum — One of the world\'s largest museums in St. Petersburg\'s Winter Palace',
+      'Trans-Siberian Railway — World\'s longest railway journey spanning 5,772 miles',
+      'Lake Baikal — The world\'s deepest and oldest freshwater lake in Siberia'
+    ],
+    etiquette: [
+      'Don\'t smile at strangers — Russians consider random smiling insincere',
+      'Always bring a gift when visiting a home — flowers (odd numbers only), chocolate, or wine',
+      'Take your shoes off when entering a home — hosts will offer you slippers',
+      'Don\'t shake hands across a threshold — it\'s believed to bring bad luck',
+      'Toasting is elaborate and sincere — prepare a heartfelt toast when drinking'
+    ],
+    daily: [
+      'Russians endure extreme winters — temperatures can drop below -40°C in Siberia',
+      'Public transportation is excellent — Moscow\'s metro is famous for its palatial stations',
+      'Dachas (country cottages) are popular weekend retreats for gardening and relaxation',
+      'Tea from a samovar is a daily tradition, often with jam or honey',
+      'Literature and classical music remain deeply important in Russian cultural identity'
+    ]
+  },
+  {
+    id: 'canada', name: 'Canada', flag: '🇨🇦', capital: 'Ottawa',
+    continent: 'N. America', population: '38M', language: 'English/French', currency: 'CAD ($)',
+    pinX: 18, pinY: 22,
+    overview: 'Canada is the world\'s second-largest country, known for its stunning natural beauty, multicultural society, politeness, and universal healthcare. It spans six time zones from coast to coast to coast.',
+    traditions: [
+      'Thanksgiving — Celebrated in October (earlier than the US) with turkey and pumpkin pie',
+      'Canada Day (July 1) — National celebrations with fireworks, parades, and barbecues',
+      'Maple Syrup Season — Spring tradition of tapping maple trees and visiting "sugar shacks"',
+      'Hockey Night — Saturday evening hockey games are a national viewing ritual',
+      'Indigenous Powwows — Celebrations of First Nations culture with dancing, drumming, and regalia'
+    ],
+    food: [
+      'Poutine — French fries topped with cheese curds and gravy, Quebec\'s gift to the world',
+      'Maple Syrup — Canada produces 71% of the world\'s maple syrup',
+      'Butter Tarts — Sweet pastry shells filled with buttery, sugary, eggy filling',
+      'Nanaimo Bars — No-bake layered dessert bars from British Columbia',
+      'Tourtière — French-Canadian meat pie traditionally served at Christmas'
+    ],
+    places: [
+      'Niagara Falls — Massive waterfalls on the US-Canada border, a natural wonder',
+      'Banff National Park — Stunning Rocky Mountain scenery with turquoise lakes',
+      'CN Tower — Toronto\'s iconic tower with glass floor and revolving restaurant',
+      'Old Quebec City — Charming walled city with European feel and cobblestone streets',
+      'Northern Lights — Aurora borealis visible in Canada\'s northern territories'
+    ],
+    etiquette: [
+      'Canadians apologize frequently — "sorry" is practically a national word',
+      'Always hold the door open for others — basic Canadian courtesy',
+      'Tipping 15-20% is expected at restaurants',
+      'Be respectful of both English and French — bilingualism is important',
+      'Punctuality is valued — arrive on time for both social and business events'
+    ],
+    daily: [
+      'Tim Hortons coffee is a cultural institution — "Timmies" is everywhere',
+      'Winter sports dominate — hockey, skiing, skating, and snowshoeing',
+      'Multiculturalism is celebrated — one of the most diverse countries in the world',
+      'Outdoor activities are central — hiking, camping, and canoeing in vast wilderness',
+      'The healthcare system is publicly funded — Canadians take pride in universal access'
+    ]
+  }
+];
+
+// ============ STATE ============
+let playerName = '';
+let visitedCountries = new Set();
+let pastportStamps = new Set();
+let currentCountry = null;
+let quizState = {};
+let gameState = {};
+
+// ============ INITIALIZATION ============
+window.addEventListener('load', () => {
+  simulateLoading();
+  createParticles();
+});
+
+function simulateLoading() {
+  const fill = document.getElementById('loadingFill');
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      setTimeout(() => {
+        document.getElementById('loadingScreen').classList.add('hide');
+        document.getElementById('welcomeScreen').classList.add('active');
+        document.getElementById('playerName').focus();
+      }, 500);
+    }
+    fill.style.width = progress + '%';
+  }, 200);
+}
+
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    const size = Math.random() * 6 + 2;
+    particle.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${Math.random() * 100}%;
+      animation-duration: ${Math.random() * 15 + 10}s;
+      animation-delay: ${Math.random() * 10}s;
+    `;
+    container.appendChild(particle);
+  }
+}
+
+function startExploring() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) {
+    document.getElementById('playerName').style.borderColor = '#e74c3c';
+    document.getElementById('playerName').placeholder = 'Please enter your name!';
+    return;
+  }
+  playerName = name;
+  document.getElementById('navUserName').textContent = playerName;
+  document.getElementById('welcomeScreen').classList.remove('active');
+  document.getElementById('mainApp').classList.add('active');
+  renderCountryPins();
+  renderCountryGrid();
+  renderPastportGrid();
+}
+
+document.getElementById('playerName').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') startExploring();
+});
+
+// ============ NAVIGATION ============
+function showSection(section) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  
+  switch(section) {
+    case 'globe':
+      document.getElementById('globeSection').classList.add('active');
+      document.getElementById('navGlobe').classList.add('active');
+      break;
+    case 'quiz':
+      document.getElementById('quizSection').classList.add('active');
+      document.getElementById('navQuiz').classList.add('active');
+      resetQuizView();
+      break;
+    case 'games':
+      document.getElementById('gamesSection').classList.add('active');
+      document.getElementById('navGames').classList.add('active');
+      showGameTypes();
+      break;
+    case 'pastport':
+      document.getElementById('pastportSection').classList.add('active');
+      document.getElementById('navPastPort').classList.add('active');
+      renderPastportGrid();
+      break;
+  }
+}
+
+// ============ GLOBE / MAP ============
+function renderCountryPins() {
+  const container = document.getElementById('countryPins');
+  container.innerHTML = '';
+  countries.forEach(c => {
+    const pin = document.createElement('div');
+    pin.className = 'pin' + (visitedCountries.has(c.id) ? ' visited' : '');
+    pin.setAttribute('data-name', c.flag + ' ' + c.name);
+    pin.style.left = c.pinX + '%';
+    pin.style.top = c.pinY + '%';
+    pin.onclick = () => openCountry(c.id);
+    container.appendChild(pin);
+  });
+}
+
+function renderCountryGrid() {
+  const grid = document.getElementById('countryGrid');
+  grid.innerHTML = '';
+  countries.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'country-card' + (visitedCountries.has(c.id) ? ' visited' : '');
+    card.innerHTML = `
+      <div class="visited-badge">✓</div>
+      <div class="flag">${c.flag}</div>
+      <div class="name">${c.name}</div>
+    `;
+    card.onclick = () => openCountry(c.id);
+    grid.appendChild(card);
+  });
+}
+
+// ============ COUNTRY MODAL ============
+function openCountry(id) {
+  currentCountry = countries.find(c => c.id === id);
+  if (!currentCountry) return;
+  
+  visitedCountries.add(id);
+  renderCountryPins();
+  renderCountryGrid();
+  
+  document.getElementById('modalFlag').textContent = currentCountry.flag;
+  document.getElementById('modalTitle').textContent = currentCountry.name;
+  document.getElementById('modalCapital').textContent = `Capital: ${currentCountry.capital} | ${currentCountry.continent} | Pop: ${currentCountry.population}`;
+  
+  showTab('overview');
+  document.getElementById('countryModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('countryModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const body = document.getElementById('modalBody');
+  const c = currentCountry;
+  
+  switch(tab) {
+    case 'overview':
+      body.innerHTML = `
+        <div class="info-card"><h3>📋 About ${c.name}</h3><p>${c.overview}</p></div>
+        <div class="info-grid">
+          <div class="info-stat"><div class="val">${c.population}</div><div class="lbl">Population</div></div>
+          <div class="info-stat"><div class="val">${c.language}</div><div class="lbl">Language</div></div>
+          <div class="info-stat"><div class="val">${c.currency}</div><div class="lbl">Currency</div></div>
+          <div class="info-stat"><div class="val">${c.capital}</div><div class="lbl">Capital</div></div>
+        </div>
+      `;
+      break;
+    case 'traditions':
+      body.innerHTML = `<div class="info-card"><h3>🎭 Traditions & Customs</h3><ul>${c.traditions.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+      break;
+    case 'food':
+      body.innerHTML = `<div class="info-card"><h3>🍽️ Food & Cuisine</h3><ul>${c.food.map(f => `<li>${f}</li>`).join('')}</ul></div>`;
+      break;
+    case 'places':
+      body.innerHTML = `<div class="info-card"><h3>🏛️ Historical & Famous Places</h3><ul>${c.places.map(p => `<li>${p}</li>`).join('')}</ul></div>`;
+      break;
+    case 'etiquette':
+      body.innerHTML = `<div class="info-card"><h3>🤝 Etiquette & Manners</h3><ul>${c.etiquette.map(e => `<li>${e}</li>`).join('')}</ul></div>`;
+      break;
+    case 'daily':
+      body.innerHTML = `<div class="info-card"><h3>🏠 Daily Life</h3><ul>${c.daily.map(d => `<li>${d}</li>`).join('')}</ul></div>`;
+      break;
+  }
+}
+
+// ============ QUIZ SYSTEM ============
+const quizQuestions = {
+  easy: [
+    { q: "What is the capital of Japan?", options: ["Tokyo", "Osaka", "Kyoto", "Seoul"], correct: 0, country: "japan" },
+    { q: "Which country is famous for the Eiffel Tower?", options: ["Italy", "Spain", "France", "Germany"], correct: 2, country: "france" },
+    { q: "What currency is used in Brazil?", options: ["Peso", "Dollar", "Euro", "Real"], correct: 3, country: "brazil" },
+    { q: "The Great Pyramids are located in which country?", options: ["Morocco", "Egypt", "Turkey", "Greece"], correct: 1, country: "egypt" },
+    { q: "What language do they speak in Italy?", options: ["Spanish", "Portuguese", "Italian", "French"], correct: 2, country: "italy" },
+    { q: "Which country's flag has a maple leaf?", options: ["Australia", "Canada", "Germany", "Russia"], correct: 1, country: "canada" },
+    { q: "Sushi originated from which country?", options: ["China", "South Korea", "Thailand", "Japan"], correct: 3, country: "japan" },
+    { q: "The Colosseum is in which city?", options: ["Athens", "Paris", "Rome", "Madrid"], correct: 2, country: "italy" },
+    { q: "Which country is known as the 'Land of Smiles'?", options: ["India", "Thailand", "Brazil", "Mexico"], correct: 1, country: "thailand" },
+    { q: "What is the most popular sport in Brazil?", options: ["Cricket", "Basketball", "Football", "Tennis"], correct: 2, country: "brazil" }
+  ],
+  medium: [
+    { q: "What is 'Kimchi' and which country is it from?", options: ["Japanese soup", "Korean fermented cabbage", "Chinese noodles", "Thai salad"], correct: 1, country: "southkorea" },
+    { q: "Hagia Sophia is located in which city?", options: ["Athens", "Cairo", "Istanbul", "Rome"], correct: 2, country: "turkey" },
+    { q: "Which country celebrates Día de los Muertos?", options: ["Spain", "Argentina", "Brazil", "Mexico"], correct: 3, country: "mexico" },
+    { q: "What is 'Poutine'?", options: ["French soup", "Canadian fries with cheese curds and gravy", "German sausage", "Italian pasta"], correct: 1, country: "canada" },
+    { q: "Cappadocia's fairy chimneys are in which country?", options: ["Greece", "Morocco", "Turkey", "Egypt"], correct: 2, country: "turkey" },
+    { q: "Which festival involves throwing colored powder?", options: ["Diwali", "Holi", "Songkran", "Carnival"], correct: 1, country: "india" },
+    { q: "The Great Barrier Reef is located off the coast of?", options: ["Brazil", "Kenya", "Thailand", "Australia"], correct: 3, country: "australia" },
+    { q: "Flamenco dance originated in which country?", options: ["Italy", "Spain", "Argentina", "Mexico"], correct: 1, country: "spain" },
+    { q: "Which African country is famous for the Maasai tribe?", options: ["Egypt", "Morocco", "Kenya", "South Africa"], correct: 2, country: "kenya" },
+    { q: "Borscht is a traditional soup from which country?", options: ["Germany", "France", "Russia", "Greece"], correct: 2, country: "russia" }
+  ],
+  hard: [
+    { q: "What is the traditional Moroccan stew cooked in a conical clay pot called?", options: ["Paella", "Tagine", "Ratatouille", "Goulash"], correct: 1, country: "morocco" },
+    { q: "Which country has the tradition of 'Maslenitsa' (Butter Week)?", options: ["Germany", "Russia", "Greece", "Canada"], correct: 1, country: "russia" },
+    { q: "In which country is it rude to show someone the sole of your foot?", options: ["Japan", "Thailand", "Both", "Neither"], correct: 2, country: "thailand" },
+    { q: "What is the Argentine communal tea-drinking ritual called?", options: ["Chai", "Mate", "Shai", "Sencha"], correct: 1, country: "argentina" },
+    { q: "Neuschwanstein Castle, which inspired Disney, is in which country?", options: ["France", "Austria", "Germany", "Switzerland"], correct: 2, country: "germany" },
+    { q: "Which country's mobile payment system 'M-Pesa' revolutionized banking?", options: ["India", "China", "Kenya", "Brazil"], correct: 2, country: "kenya" },
+    { q: "What does 'Fare bella figura' mean in Italian culture?", options: ["Cook beautiful food", "Make a good impression", "Dress formally", "Speak eloquently"], correct: 1, country: "italy" },
+    { q: "Songkran, the massive water fight festival, is celebrated in?", options: ["India", "Brazil", "Thailand", "Spain"], correct: 2, country: "thailand" },
+    { q: "Which country has over 3,200 officially registered types of bread?", options: ["France", "Italy", "Germany", "Turkey"], correct: 2, country: "germany" },
+    { q: "The ancient oracle at Delphi was located in which country?", options: ["Italy", "Egypt", "Turkey", "Greece"], correct: 3, country: "greece" }
+  ]
+};
+
+function resetQuizView() {
+  document.getElementById('quizArea').innerHTML = '';
+  document.getElementById('difficultySelector').style.display = 'flex';
+}
+
+function startQuiz(difficulty) {
+  document.getElementById('difficultySelector').style.display = 'none';
+  
+  const questions = [...quizQuestions[difficulty]].sort(() => Math.random() - 0.5);
+  quizState = {
+    difficulty,
+    questions,
+    current: 0,
+    score: 0,
+    answered: false
+  };
+  
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const qs = quizState;
+  if (qs.current >= qs.questions.length) {
+    showQuizResult();
+    return;
+  }
+  
+  const q = qs.questions[qs.current];
+  const area = document.getElementById('quizArea');
+  
+  area.innerHTML = `
+    <div class="quiz-progress">
+      <div class="quiz-progress-fill" style="width: ${(qs.current / qs.questions.length) * 100}%"></div>
+    </div>
+    <div class="game-score-bar">
+      <div><span class="score-label">Difficulty:</span> <strong>${qs.difficulty.toUpperCase()}</strong></div>
+      <div><span class="score-label">Score:</span> <span class="score-val">${qs.score}/${qs.questions.length}</span></div>
+    </div>
+    <div class="quiz-question-card">
+      <div class="quiz-q-number">Question ${qs.current + 1} of ${qs.questions.length}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.options.map((opt, i) => `
+          <button class="quiz-option" onclick="answerQuiz(${i})" id="qopt${i}">${opt}</button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  qs.answered = false;
+}
+
+function answerQuiz(index) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  
+  const q = quizState.questions[quizState.current];
+  const correct = q.correct;
+  
+  document.getElementById('qopt' + correct).classList.add('correct');
+  if (index !== correct) {
+    document.getElementById('qopt' + index).classList.add('wrong');
+  } else {
+    quizState.score++;
+  }
+  
+  setTimeout(() => {
+    quizState.current++;
+    renderQuizQuestion();
+  }, 1500);
+}
+
+function showQuizResult() {
+  const qs = quizState;
+  const percentage = (qs.score / qs.questions.length) * 100;
+  const passed = percentage >= 70;
+  
+  let message, emoji;
+  if (percentage === 100) { message = "PERFECT SCORE! You're a world expert! 🏆"; emoji = "🏆"; }
+  else if (percentage >= 80) { message = "Excellent! You really know your countries! 🌟"; emoji = "🌟"; }
+  else if (percentage >= 70) { message = "Great job! PastPort stamp earned! ✈️"; emoji = "✈️"; }
+  else if (percentage >= 50) { message = "Good effort! Keep exploring to learn more! 📚"; emoji = "📚"; }
+  else { message = "Keep learning! Visit more countries and try again! 🗺️"; emoji = "🗺️"; }
+  
+  const area = document.getElementById('quizArea');
+  area.innerHTML = `
+    <div class="quiz-question-card" style="text-align:center;">
+      <div style="font-size:4em; margin-bottom:15px;">${emoji}</div>
+      <h2 style="font-family:'Fredoka One'; font-size:2em; color:${passed ? 'var(--green)' : 'var(--accent)'};">
+        ${passed ? 'QUIZ PASSED!' : 'TRY AGAIN!'}
+      </h2>
+      <div class="quiz-score">${qs.score}/${qs.questions.length}</div>
+      <p style="font-size:1.2em; color:#ccc; margin:15px 0;">${message}</p>
+      <div style="margin-top:25px; display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+        <button class="diff-btn" onclick="resetQuizView()" style="border-color:var(--gold); color:var(--gold);">Try Another Quiz</button>
+        ${passed ? `<button class="diff-btn" onclick="claimQuizStamp('${qs.difficulty}')" style="background:var(--green); color:white; border-color:var(--green);">🛂 Claim PastPort Stamp!</button>` : ''}
+      </div>
+    </div>
+  `;
+  
+  if (passed) launchConfetti();
+}
+
+function claimQuizStamp(difficulty) {
+  const stampCountries = {
+    easy: ['japan', 'france', 'brazil'],
+    medium: ['turkey', 'india', 'southkorea'],
+    hard: ['germany', 'greece', 'kenya']
+  };
+  
+  const countryId = stampCountries[difficulty][Math.floor(Math.random() * 3)];
+  const country = countries.find(c => c.id === countryId);
+  
+  if (!pastportStamps.has(countryId)) {
+    pastportStamps.add(countryId);
+    updateStampCount();
+    showPastportStamp(country);
+  } else {
+    // Find one that's not stamped yet
+    const unstamped = countries.filter(c => !pastportStamps.has(c.id));
+    if (unstamped.length > 0) {
+      const rnd = unstamped[Math.floor(Math.random() * unstamped.length)];
+      pastportStamps.add(rnd.id);
+      updateStampCount();
+      showPastportStamp(rnd);
+    } else {
+      alert('🎉 Amazing! You\'ve collected ALL pastport stamps!');
+    }
+  }
+}
+
+function showPastportStamp(country) {
+  document.getElementById('stampFlag').textContent = country.flag;
+  document.getElementById('stampName').textContent = country.name;
+  document.getElementById('stampDate').textContent = new Date().toLocaleDateString();
+  document.getElementById('stampMessage').textContent = `${playerName}, you've earned a stamp for ${country.name}!`;
+  document.getElementById('pastportOverlay').classList.add('active');
+  
+  // Reset stamp animation
+  const stamp = document.getElementById('pastportStamp');
+  stamp.style.animation = 'none';
+  stamp.offsetHeight; // Trigger reflow
+  stamp.style.animation = 'stampDown 0.5s 0.5s ease forwards';
+  
+  launchConfetti();
+}
+
+function closePastportOverlay() {
+  document.getElementById('pastportOverlay').classList.remove('active');
+}
+
+function updateStampCount() {
+  document.getElementById('stampCount').textContent = `${pastportStamps.size}/20`;
+}
+
+// ============ PASTPORT GRID ============
+function renderPastportGrid() {
+  const grid = document.getElementById('pastportGrid');
+  grid.innerHTML = '';
+  document.getElementById('pastportSubtext').textContent = 
+    `${pastportStamps.size} of 20 stamps collected — ${playerName}'s World PastPort`;
+  
+  countries.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'pastport-stamp-item' + (pastportStamps.has(c.id) ? ' collected' : '');
+    item.innerHTML = `
+      <div class="ps-flag">${c.flag}</div>
+      <div class="ps-name">${c.name}</div>
+    `;
+    grid.appendChild(item);
+  });
+}
+
+// ============ GAMES ============
+function showGameTypes() {
+  document.getElementById('gameTypeGrid').style.display = 'grid';
+  document.getElementById('gameArea').classList.remove('active');
+  document.getElementById('gameArea').innerHTML = '';
+}
+
+function startGame(type) {
+  document.getElementById('gameTypeGrid').style.display = 'none';
+  const area = document.getElementById('gameArea');
+  area.classList.add('active');
+  
+  switch(type) {
+    case 'matching': initMatchingGame(area); break;
+    case 'truefalse': initTrueFalseGame(area); break;
+    case 'fillblank': initFillBlankGame(area); break;
+    case 'flagquiz': initFlagQuizGame(area); break;
+    case 'capitalquiz': initCapitalQuizGame(area); break;
+    case 'foodmatch': initFoodMatchGame(area); break;
+  }
+}
+
+// MATCHING GAME
+function initMatchingGame(area) {
+  const selected = countries.sort(() => Math.random() - 0.5).slice(0, 6);
+  const cards = [];
+  selected.forEach(c => {
+    cards.push({ id: c.id, type: 'flag', display: c.flag, matchId: c.id });
+    cards.push({ id: c.id, type: 'name', display: c.name, matchId: c.id });
+  });
+  cards.sort(() => Math.random() - 0.5);
+  
+  gameState = { cards, flipped: [], matched: new Set(), moves: 0, pairs: selected.length };
+  
+  area.innerHTML = `
+    <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+    <h3 style="text-align:center; font-family:'Fredoka One'; color:var(--gold); margin-bottom:15px;">🃏 Flag Matching Game</h3>
+    <div class="game-score-bar">
+      <div><span class="score-label">Moves:</span> <span class="score-val" id="matchMoves">0</span></div>
+      <div><span class="score-label">Pairs:</span> <span class="score-val" id="matchPairs">0/${gameState.pairs}</span></div>
+    </div>
+    <div class="matching-grid" id="matchGrid">
+      ${cards.map((c, i) => `
+        <div class="match-card" onclick="flipCard(${i})" id="mcard${i}">
+          <span class="card-front">${c.display}</span>
+          <span class="card-back">❓</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function flipCard(index) {
+  const gs = gameState;
+  const card = document.getElementById('mcard' + index);
+  
+  if (card.classList.contains('flipped') || card.classList.contains('matched') || gs.flipped.length >= 2) return;
+  
+  card.classList.add('flipped');
+  gs.flipped.push(index);
+  
+  if (gs.flipped.length === 2) {
+    gs.moves++;
+    document.getElementById('matchMoves').textContent = gs.moves;
+    
+    const [i1, i2] = gs.flipped;
+    const c1 = gs.cards[i1], c2 = gs.cards[i2];
+    
+    if (c1.matchId === c2.matchId && c1.type !== c2.type) {
+      setTimeout(() => {
+        document.getElementById('mcard' + i1).classList.add('matched');
+        document.getElementById('mcard' + i2).classList.add('matched');
+        gs.matched.add(c1.matchId);
+        document.getElementById('matchPairs').textContent = `${gs.matched.size}/${gs.pairs}`;
+        gs.flipped = [];
+        
+        if (gs.matched.size === gs.pairs) {
+          setTimeout(() => {
+            alert(`🎉 Congratulations ${playerName}! You matched all pairs in ${gs.moves} moves!`);
+            launchConfetti();
+          }, 300);
+        }
+      }, 300);
+    } else {
+      setTimeout(() => {
+        document.getElementById('mcard' + i1).classList.remove('flipped');
+        document.getElementById('mcard' + i2).classList.remove('flipped');
+        gs.flipped = [];
+      }, 800);
+    }
+  }
+}
+
+// TRUE/FALSE GAME
+function initTrueFalseGame(area) {
+  const tfQuestions = [
+    { statement: "The Great Wall of China is visible from space with the naked eye.", answer: false, explanation: "This is a common myth. The wall is too narrow to be seen from space without aid." },
+    { statement: "Japan has more than 6,800 islands.", answer: true, explanation: "Japan is an archipelago consisting of 6,852 islands." },
+    { statement: "The Eiffel Tower can grow up to 6 inches taller in summer.", answer: true, explanation: "Thermal expansion causes the iron to expand in hot weather." },
+    { statement: "In Thailand, it's respectful to touch someone's head.", answer: false, explanation: "The head is considered the most sacred part of the body in Thailand. Don't touch it!" },
+    { statement: "Brazil's official language is Spanish.", answer: false, explanation: "Brazil's official language is Portuguese, making it unique in South America." },
+    { statement: "Cappuccino is drunk all day long in Italy.", answer: false, explanation: "In Italy, cappuccino is only for morning. Ordering one after 11am is a tourist giveaway!" },
+    { statement: "Australia is wider than the moon.", answer: true, explanation: "Australia is about 4,000km wide, while the moon's diameter is about 3,400km." },
+    { statement: "In Argentina, it's polite to arrive on time to social events.", answer: false, explanation: "In Argentina, arriving on time is considered rude. Come 30-60 minutes late!" },
+    { statement: "Turkey has the highest per capita tea consumption in the world.", answer: true, explanation: "Turks drink more tea per person than any other country, even more than the UK!" },
+    { statement: "The Great Barrier Reef is off the coast of Brazil.", answer: false, explanation: "The Great Barrier Reef is off the coast of Queensland, Australia." },
+    { statement: "Kenya's M-Pesa system pioneered mobile money banking.", answer: true, explanation: "M-Pesa launched in Kenya in 2007 and revolutionized financial services in Africa." },
+    { statement: "In Germany, jaywalking is socially acceptable.", answer: false, explanation: "Germans are known for waiting at red pedestrian lights even when no cars are coming." }
+  ];
+  
+  const questions = tfQuestions.sort(() => Math.random() - 0.5).slice(0, 8);
+  gameState = { questions, current: 0, score: 0 };
+  
+  renderTFQuestion(area);
+}
+
+function renderTFQuestion(area) {
+  const gs = gameState;
+  if (gs.current >= gs.questions.length) {
+    area.innerHTML = `
+      <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+      <div class="quiz-question-card" style="text-align:center;">
+        <div style="font-size:4em;">🎯</div>
+        <h2 style="font-family:'Fredoka One'; color:var(--gold);">Game Complete!</h2>
+        <div class="quiz-score">${gs.score}/${gs.questions.length}</div>
+        <p style="color:#ccc; margin:15px 0;">
+          ${gs.score >= 6 ? '🌟 Excellent knowledge!' : gs.score >= 4 ? '👍 Good job!' : '📚 Keep learning!'}
+        </p>
+        <button class="diff-btn" onclick="showGameTypes()" style="border-color:var(--gold); color:var(--gold); margin-top:15px;">Play More Games</button>
+      </div>
+    `;
+    if (gs.score >= 6) launchConfetti();
+    return;
+  }
+  
+  const q = gs.questions[gs.current];
+  area.innerHTML = `
+    <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+    <h3 style="text-align:center; font-family:'Fredoka One'; color:var(--gold); margin-bottom:15px;">✅❌ True or False</h3>
+    <div class="game-score-bar">
+      <div><span class="score-label">Question:</span> <span class="score-val">${gs.current + 1}/${gs.questions.length}</span></div>
+      <div><span class="score-label">Score:</span> <span class="score-val">${gs.score}</span></div>
+    </div>
+    <div class="tf-question-card">
+      <div class="tf-question">"${q.statement}"</div>
+      <div class="tf-buttons">
+        <button class="tf-btn true-btn" onclick="answerTF(true)">✅ TRUE</button>
+        <button class="tf-btn false-btn" onclick="answerTF(false)">❌ FALSE</button>
+      </div>
+      <div id="tfFeedback"></div>
+    </div>
+  `;
+}
+
+function answerTF(answer) {
+  const gs = gameState;
+  const q = gs.questions[gs.current];
+  const correct = answer === q.answer;
+  if (correct) gs.score++;
+  
+  const fb = document.getElementById('tfFeedback');
+  fb.className = 'tf-feedback ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = (correct ? '✅ Correct! ' : '❌ Wrong! ') + q.explanation;
+  fb.style.display = 'block';
+  
+  document.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+  
+  setTimeout(() => {
+    gs.current++;
+    renderTFQuestion(document.getElementById('gameArea'));
+  }, 2500);
+}
+
+// FILL IN THE BLANK
+function initFillBlankGame(area) {
+  const fibQuestions = [
+    { sentence: "The capital of Japan is ___.", answer: "Tokyo", options: ["Osaka", "Tokyo", "Kyoto", "Seoul"] },
+    { sentence: "Samba music and dance originated in ___.", answer: "Brazil", options: ["Mexico", "Spain", "Brazil", "Argentina"] },
+    { sentence: "The Great Pyramid of Giza was built in ancient ___.", answer: "Egypt", options: ["Greece", "Egypt", "Turkey", "India"] },
+    { sentence: "___ produces 71% of the world's maple syrup.", answer: "Canada", options: ["Canada", "Russia", "Germany", "France"] },
+    { sentence: "Flamenco is a traditional dance from ___.", answer: "Spain", options: ["Italy", "Portugal", "Spain", "France"] },
+    { sentence: "The Taj Mahal is located in ___.", answer: "India", options: ["Egypt", "Turkey", "India", "Morocco"] },
+    { sentence: "Kimchi is the national dish of ___.", answer: "South Korea", options: ["Japan", "China", "South Korea", "Thailand"] },
+    { sentence: "The Trans-Siberian Railway crosses ___.", answer: "Russia", options: ["China", "Russia", "Germany", "Canada"] },
+    { sentence: "Vegemite is a beloved food spread in ___.", answer: "Australia", options: ["Australia", "Canada", "Germany", "Kenya"] },
+    { sentence: "Tango originated in ___.", answer: "Argentina", options: ["Spain", "Brazil", "Argentina", "Mexico"] }
+  ];
+  
+  const questions = fibQuestions.sort(() => Math.random() - 0.5).slice(0, 7);
+  gameState = { questions, current: 0, score: 0 };
+  
+  renderFIBQuestion(area);
+}
+
+function renderFIBQuestion(area) {
+  const gs = gameState;
+  if (gs.current >= gs.questions.length) {
+    area.innerHTML = `
+      <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+      <div class="quiz-question-card" style="text-align:center;">
+        <div style="font-size:4em;">✏️</div>
+        <h2 style="font-family:'Fredoka One'; color:var(--gold);">Game Complete!</h2>
+        <div class="quiz-score">${gs.score}/${gs.questions.length}</div>
+        <p style="color:#ccc; margin:15px 0;">
+          ${gs.score >= 5 ? '🌟 Word master!' : gs.score >= 3 ? '👍 Nice work!' : '📚 Practice makes perfect!'}
+        </p>
+        <button class="diff-btn" onclick="showGameTypes()" style="border-color:var(--gold); color:var(--gold); margin-top:15px;">Play More Games</button>
+      </div>
+    `;
+    if (gs.score >= 5) launchConfetti();
+    return;
+  }
+  
+  const q = gs.questions[gs.current];
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+  
+  area.innerHTML = `
+    <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+    <h3 style="text-align:center; font-family:'Fredoka One'; color:var(--gold); margin-bottom:15px;">✏️ Fill in the Blank</h3>
+    <div class="game-score-bar">
+      <div><span class="score-label">Question:</span> <span class="score-val">${gs.current + 1}/${gs.questions.length}</span></div>
+      <div><span class="score-label">Score:</span> <span class="score-val">${gs.score}</span></div>
+    </div>
+    <div class="fib-card">
+      <div class="fib-sentence">${q.sentence.replace('___', '<span class="fib-blank" id="fibBlank">???</span>')}</div>
+      <div class="fib-options">
+        ${opts.map((o, i) => `<button class="fib-opt" onclick="answerFIB('${o}', this)" id="fibopt${i}">${o}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerFIB(answer, btn) {
+  const gs = gameState;
+  const q = gs.questions[gs.current];
+  const correct = answer === q.answer;
+  
+  document.querySelectorAll('.fib-opt').forEach(b => b.disabled = true);
+  
+  if (correct) {
+    gs.score++;
+    btn.classList.add('correct-opt');
+  } else {
+    btn.classList.add('wrong-opt');
+    document.querySelectorAll('.fib-opt').forEach(b => {
+      if (b.textContent === q.answer) b.classList.add('correct-opt');
+    });
+  }
+  
+  document.getElementById('fibBlank').textContent = q.answer;
+  document.getElementById('fibBlank').style.color = correct ? 'var(--green)' : 'var(--accent)';
+  
+  setTimeout(() => {
+    gs.current++;
+    renderFIBQuestion(document.getElementById('gameArea'));
+  }, 2000);
+}
+
+// FLAG QUIZ
+function initFlagQuizGame(area) {
+  const shuffled = [...countries].sort(() => Math.random() - 0.5).slice(0, 8);
+  gameState = { questions: shuffled, current: 0, score: 0 };
+  renderFlagQuestion(area);
+}
+
+function renderFlagQuestion(area) {
+  const gs = gameState;
+  if (gs.current >= gs.questions.length) {
+    area.innerHTML = `
+      <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+      <div class="quiz-question-card" style="text-align:center;">
+        <div style="font-size:4em;">🏁</div>
+        <h2 style="font-family:'Fredoka One'; color:var(--gold);">Flag Quiz Complete!</h2>
+        <div class="quiz-score">${gs.score}/${gs.questions.length}</div>
+        <button class="diff-btn" onclick="showGameTypes()" style="border-color:var(--gold); color:var(--gold); margin-top:20px;">Play More Games</button>
+      </div>
+    `;
+    if (gs.score >= 6) launchConfetti();
+    return;
+  }
+  
+  const q = gs.questions[gs.current];
+  const wrongOptions = countries.filter(c => c.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 3).map(c => c.name);
+  const options = [...wrongOptions, q.name].sort(() => Math.random() - 0.5);
+  
+  area.innerHTML = `
+    <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+    <h3 style="text-align:center; font-family:'Fredoka One'; color:var(--gold); margin-bottom:15px;">🏁 Flag Quiz</h3>
+    <div class="game-score-bar">
+      <div><span class="score-label">Question:</span> <span class="score-val">${gs.current + 1}/${gs.questions.length}</span></div>
+      <div><span class="score-label">Score:</span> <span class="score-val">${gs.score}</span></div>
+    </div>
+    <div class="quiz-question-card">
+      <div style="font-size:6em; margin-bottom:20px;">${q.flag}</div>
+      <div class="quiz-question">Which country does this flag belong to?</div>
+      <div class="quiz-options">
+        ${options.map((o, i) => `<button class="quiz-option" onclick="answerFlagQuiz('${o}', ${i})" id="fqopt${i}">${o}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerFlagQuiz(answer, index) {
+  const gs = gameState;
+  const q = gs.questions[gs.current];
+  const correct = answer === q.name;
+  if (correct) gs.score++;
+  
+  document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (btn.textContent === q.name) btn.classList.add('correct');
+    else if (i === index && !correct) btn.classList.add('wrong');
+  });
+  
+  setTimeout(() => {
+    gs.current++;
+    renderFlagQuestion(document.getElementById('gameArea'));
+  }, 1500);
+}
+
+// CAPITAL QUIZ
+function initCapitalQuizGame(area) {
+  const shuffled = [...countries].sort(() => Math.random() - 0.5).slice(0, 8);
+  gameState = { questions: shuffled, current: 0, score: 0 };
+  renderCapitalQuestion(area);
+}
+
+function renderCapitalQuestion(area) {
+  const gs = gameState;
+  if (gs.current >= gs.questions.length) {
+    area.innerHTML = `
+      <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+      <div class="quiz-question-card" style="text-align:center;">
+        <div style="font-size:4em;">🏙️</div>
+        <h2 style="font-family:'Fredoka One'; color:var(--gold);">Capital Cities Complete!</h2>
+        <div class="quiz-score">${gs.score}/${gs.questions.length}</div>
+        <button class="diff-btn" onclick="showGameTypes()" style="border-color:var(--gold); color:var(--gold); margin-top:20px;">Play More Games</button>
+      </div>
+    `;
+    if (gs.score >= 6) launchConfetti();
+    return;
+  }
+  
+  const q = gs.questions[gs.current];
+  const wrongOptions = countries.filter(c => c.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 3).map(c => c.capital);
+  const options = [...wrongOptions, q.capital].sort(() => Math.random() - 0.5);
+  
+  area.innerHTML = `
+    <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+    <h3 style="text-align:center; font-family:'Fredoka One'; color:var(--gold); margin-bottom:15px;">🏙️ Capital Cities Quiz</h3>
+    <div class="game-score-bar">
+      <div><span class="score-label">Question:</span> <span class="score-val">${gs.current + 1}/${gs.questions.length}</span></div>
+      <div><span class="score-label">Score:</span> <span class="score-val">${gs.score}</span></div>
+    </div>
+    <div class="quiz-question-card">
+      <div style="font-size:3em; margin-bottom:10px;">${q.flag}</div>
+      <div class="quiz-question">What is the capital of ${q.name}?</div>
+      <div class="quiz-options">
+        ${options.map((o, i) => `<button class="quiz-option" onclick="answerCapitalQuiz('${o}', ${i})" id="cqopt${i}">${o}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerCapitalQuiz(answer, index) {
+  const gs = gameState;
+  const q = gs.questions[gs.current];
+  const correct = answer === q.capital;
+  if (correct) gs.score++;
+  
+  document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (btn.textContent === q.capital) btn.classList.add('correct');
+    else if (i === index && !correct) btn.classList.add('wrong');
+  });
+  
+  setTimeout(() => {
+    gs.current++;
+    renderCapitalQuestion(document.getElementById('gameArea'));
+  }, 1500);
+}
+
+// FOOD MATCH
+function initFoodMatchGame(area) {
+  const foodPairs = [
+    { food: "Sushi 🍣", country: "Japan" },
+    { food: "Croissant 🥐", country: "France" },
+    { food: "Feijoada 🍲", country: "Brazil" },
+    { food: "Koshari 🍛", country: "Egypt" },
+    { food: "Pizza 🍕", country: "Italy" },
+    { food: "Biryani 🍚", country: "India" },
+    { food: "Tacos 🌮", country: "Mexico" },
+    { food: "Paella 🥘", country: "Spain" },
+    { food: "Poutine 🍟", country: "Canada" },
+    { food: "Kebab 🥙", country: "Turkey" }
+  ].sort(() => Math.random() - 0.5).slice(0, 6);
+  
+  gameState = { pairs: foodPairs, current: 0, score: 0 };
+  renderFoodQuestion(area);
+}
+
+function renderFoodQuestion(area) {
+  const gs = gameState;
+  if (gs.current >= gs.pairs.length) {
+    area.innerHTML = `
+      <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+      <div class="quiz-question-card" style="text-align:center;">
+        <div style="font-size:4em;">🍽️</div>
+        <h2 style="font-family:'Fredoka One'; color:var(--gold);">Food Match Complete!</h2>
+        <div class="quiz-score">${gs.score}/${gs.pairs.length}</div>
+        <button class="diff-btn" onclick="showGameTypes()" style="border-color:var(--gold); color:var(--gold); margin-top:20px;">Play More Games</button>
+      </div>
+    `;
+    if (gs.score >= 4) launchConfetti();
+    return;
+  }
+  
+  const q = gs.pairs[gs.current];
+  const wrongOptions = countries.filter(c => c.name !== q.country).sort(() => Math.random() - 0.5).slice(0, 3).map(c => c.name);
+  const options = [...wrongOptions, q.country].sort(() => Math.random() - 0.5);
+  
+  area.innerHTML = `
+    <button class="game-back-btn" onclick="showGameTypes()">← Back to Games</button>
+    <h3 style="text-align:center; font-family:'Fredoka One'; color:var(--gold); margin-bottom:15px;">🍽️ Food Match</h3>
+    <div class="game-score-bar">
+      <div><span class="score-label">Question:</span> <span class="score-val">${gs.current + 1}/${gs.pairs.length}</span></div>
+      <div><span class="score-label">Score:</span> <span class="score-val">${gs.score}</span></div>
+    </div>
+    <div class="quiz-question-card">
+      <div style="font-size:3em; margin-bottom:15px;">${q.food}</div>
+      <div class="quiz-question">Which country is this dish from?</div>
+      <div class="quiz-options">
+        ${options.map((o, i) => `<button class="quiz-option" onclick="answerFoodMatch('${o}', ${i})" id="fmopt${i}">${o}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerFoodMatch(answer, index) {
+  const gs = gameState;
+  const q = gs.pairs[gs.current];
+  const correct = answer === q.country;
+  if (correct) gs.score++;
+  
+  document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (btn.textContent === q.country) btn.classList.add('correct');
+    else if (i === index && !correct) btn.classList.add('wrong');
+  });
+  
+  setTimeout(() => {
+    gs.current++;
+    renderFoodQuestion(document.getElementById('gameArea'));
+  }, 1500);
+}
+
+// ============ CONFETTI ============
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#f5c518', '#e94560', '#2ecc71', '#3498db', '#f39c12', '#9b59b6', '#e74c3c', '#1abc9c'];
+  
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-delay: ${Math.random() * 1}s;
+      animation-duration: ${Math.random() * 2 + 2}s;
+      width: ${Math.random() * 8 + 5}px;
+      height: ${Math.random() * 8 + 5}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+      transform: rotate(${Math.random() * 360}deg);
+    `;
+    container.appendChild(piece);
+  }
+  
+  setTimeout(() => {
+    container.innerHTML = '';
+  }, 4000);
+}
+
+// ============ CLICK OUTSIDE MODAL ============
+document.getElementById('countryModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('countryModal')) closeModal();
+});
+
+document.getElementById('pastportOverlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('pastportOverlay')) closePastportOverlay();
+});
+
+// ============ KEYBOARD SHORTCUTS ============
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closePastportOverlay();
+  }
+});
+</script>
+
+</body>
+</html>
